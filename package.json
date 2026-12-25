@@ -1,0 +1,22 @@
+{
+  "name": "dungeonier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "dogrula": "node ../girdi/Dungeonier-Plan/denetim/dogrula.mjs"
+  },
+  "dependencies": {
+    "pixi.js": "^8.8.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5",
+    "typescript": "^5.7.0",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.0"
+  }
+}

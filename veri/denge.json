@@ -1,0 +1,581 @@
+{
+  "aciklama": "Bütün sayısal sabitler burada. Koda sayı yazılmaz; bu dosyadan okunur.",
+  "oyuncu": {
+    "ilkYetenekPuani": 1,
+    "seviyeBasinaYetenek": 1,
+    "seviyeBasinaNitelik": 1,
+    "enCokSeviye": 20,
+    "canKuvBasina": 1,
+    "ozZihBasina": 0.5,
+    "seviyeAtlayincaIyilesme": 0.2,
+    "nefes": 3,
+    "nefesDolmaTur": 8,
+    "kavgadaOzTur": 3,
+    "durulmaTur": 10,
+    "gorus": 8,
+    "farkEdilme": 7,
+    "isabet": 90,
+    "isabetCev": 1,
+    "kacinmaCev": 1,
+    "kacinmaEnCok": 50,
+    "kritik": 5,
+    "kritikCev": 0.5,
+    "kritikCarpan": 1.5,
+    "surprizCarpan": 1.5,
+    "siperAzaltma": 0.5,
+    "bgTaban": 5,
+    "bgSeviye": 1,
+    "nitelikHasar": 0.03,
+    "cagriSiniri": 3,
+    "enCokBeceriYuvasi": 5,
+    "canta": 24,
+    "hizliYuva": 4
+  },
+  "vurus": {
+    "enAz": 35,
+    "enCok": 100,
+    "zirhEnAzHasar": 0.25,
+    "direncEnCok": 75,
+    "direncEnAz": -50,
+    "carpmaHasari": 0.5
+  },
+  "yetenekKapisi": {
+    "seviye": [
+      1,
+      2,
+      5,
+      9,
+      13
+    ],
+    "daldakiPuan": [
+      0,
+      1,
+      3,
+      6,
+      10
+    ]
+  },
+  "kademe": {
+    "hasar": [
+      7,
+      10,
+      14,
+      19,
+      25
+    ],
+    "gerek": [
+      5,
+      8,
+      11,
+      14,
+      17
+    ],
+    "eksikNitelikIsabet": 8,
+    "eksikNitelikZirh": 1,
+    "bolgeyeGore": {
+      "1": [
+        80,
+        20,
+        0,
+        0,
+        0
+      ],
+      "2": [
+        15,
+        70,
+        15,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        15,
+        70,
+        15,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        15,
+        70,
+        15
+      ],
+      "5": [
+        0,
+        0,
+        0,
+        25,
+        75
+      ]
+    }
+  },
+  "yukseltme": {
+    "silahHasar": 0.1,
+    "zirhArti": 1,
+    "asaBG": 0.06,
+    "kalkanArti": 0.5,
+    "sadakArti": 2,
+    "kureArti": 2,
+    "solElArti": 2,
+    "degnekArti": 1,
+    "enCok": 10,
+    "aktarmaAltin": [
+      30,
+      50,
+      70,
+      90
+    ],
+    "baslikArti": 0.5,
+    "baslikOzellikArti": 1
+  },
+  "nadirlik": {
+    "siradan": 62,
+    "nadir": 24,
+    "lanetli": 11,
+    "essiz": 3,
+    "sandikNadirCarpani": 1.5
+  },
+  "dusme": {
+    "canavarEsya": 0.12,
+    "canavarAltin": 0.35,
+    "altinTaban": 4,
+    "altinKat": 1,
+    "turAgirlik": {
+      "iksir": 26,
+      "tomar": 20,
+      "firlatma": 21,
+      "silah": 10,
+      "zirh": 6,
+      "yanel": 5,
+      "taki": 5,
+      "degnek": 3,
+      "baslik": 4
+    }
+  },
+  "garanti": {
+    "orsNormalKat": 1,
+    "orsBoss": 1,
+    "azikBolge": 2,
+    "sifaBolge": 2,
+    "talimKitabi": {
+      "adet": 2,
+      "bolgeler": [
+        2,
+        3
+      ]
+    },
+    "bilgelikTasi": {
+      "adet": 1,
+      "bolgeler": [
+        4
+      ],
+      "ikincisi": "mühürlü kapı ya da kan sunağı seçeneği"
+    },
+    "nitelikIksiri": {
+      "adet": 3,
+      "bolgeler": [
+        2,
+        3,
+        4
+      ]
+    },
+    "uygunSilahBolge": 1,
+    "uygunZirhBolge": 1,
+    "takiBolge": 1,
+    "degnekKosu": 1,
+    "essizKosu": 2,
+    "yerEsyasiKat": [
+      3,
+      5
+    ],
+    "uygunBaslikBolge": 1
+  },
+  "iyilesme": {
+    "azik": 0.5,
+    "sifa": 0.45,
+    "kamp": 1
+  },
+  "tuccar": {
+    "kampEsya": 8,
+    "gezginEsya": 4,
+    "satisOrani": 0.3,
+    "tazeleme": 0,
+    "fiyat": {
+      "silah": [
+        40,
+        60,
+        85,
+        110,
+        140
+      ],
+      "zirh": [
+        40,
+        60,
+        85,
+        110,
+        140
+      ],
+      "yanel": [
+        35,
+        50,
+        70,
+        90,
+        115
+      ],
+      "taki": 80,
+      "degnek": 90,
+      "nadirCarpan": 1.6,
+      "lanetliCarpan": 0.8,
+      "azik": 45,
+      "orsTasi": 120,
+      "orsTasiKampBasi": 1,
+      "baslik": [
+        30,
+        45,
+        65,
+        85,
+        105
+      ]
+    }
+  },
+  "altin": {
+    "obekSayisi": 2,
+    "obek": [
+      10,
+      3
+    ],
+    "sandik": [
+      20,
+      5
+    ],
+    "bossKatCarpani": 15,
+    "fiyatBolgeArtisi": 0.15,
+    "kusurKaldirma": 60,
+    "essizKademe": 40,
+    "yetenekGeriAlma": 100,
+    "yadigarYerine": 60
+  },
+  "farkEtme": {
+    "kesinMesafe": 4,
+    "uzakOlasilik": 0.5,
+    "enAz": 2,
+    "enCok": 12,
+    "uyuyan": 0.5,
+    "dolasan": 0.3,
+    "duran": 0.2,
+    "yoldasUyandirma": 5,
+    "patlamaSesi": 10
+  },
+  "tuzak": {
+    "ilkKat": 2,
+    "katta": [
+      2,
+      4
+    ],
+    "gazTur": 5,
+    "lanetTur": 6,
+    "alevTur": 4,
+    "donTur": 2,
+    "patlamaCarpani": 1.5,
+    "isinAralik": 4
+  },
+  "boss": {
+    "can": 6.5,
+    "hasar": 1.15,
+    "tpCarpani": 11,
+    "calmaYok": [
+      "donmus",
+      "sersem",
+      "kok"
+    ],
+    "kontrolEnCok": 1
+  },
+  "soylu": {
+    "can": 1.8,
+    "hasar": 1.2,
+    "tpCarpani": 3,
+    "ilkKat": 3
+  },
+  "kat": {
+    "boyut": [
+      34,
+      34
+    ],
+    "bossBoyut": [
+      21,
+      23
+    ],
+    "odaSayisi": [
+      8,
+      11
+    ],
+    "ozelOda": [
+      2,
+      3
+    ]
+  },
+  "katlar": [
+    {
+      "kat": 1,
+      "bolgeSirasi": 1,
+      "tur": "normal",
+      "can": 14,
+      "hasar": 4.7,
+      "zirh": 0,
+      "isabet": 90,
+      "kacinma": 0,
+      "tp": 3,
+      "butce": 6.5
+    },
+    {
+      "kat": 2,
+      "bolgeSirasi": 1,
+      "tur": "normal",
+      "can": 16,
+      "hasar": 5.2,
+      "zirh": 0,
+      "isabet": 90,
+      "kacinma": 1,
+      "tp": 4,
+      "butce": 7
+    },
+    {
+      "kat": 3,
+      "bolgeSirasi": 1,
+      "tur": "normal",
+      "can": 19,
+      "hasar": 5.9,
+      "zirh": 0,
+      "isabet": 90,
+      "kacinma": 1,
+      "tp": 5,
+      "butce": 7.4
+    },
+    {
+      "kat": 4,
+      "bolgeSirasi": 1,
+      "tur": "boss",
+      "can": 22,
+      "hasar": 6.6,
+      "zirh": 1,
+      "isabet": 91,
+      "kacinma": 2,
+      "tp": 6,
+      "butce": 0
+    },
+    {
+      "kat": 5,
+      "bolgeSirasi": 2,
+      "tur": "normal",
+      "can": 26,
+      "hasar": 7.5,
+      "zirh": 1,
+      "isabet": 91,
+      "kacinma": 2,
+      "tp": 7,
+      "butce": 8.3
+    },
+    {
+      "kat": 6,
+      "bolgeSirasi": 2,
+      "tur": "normal",
+      "can": 30,
+      "hasar": 8.4,
+      "zirh": 1,
+      "isabet": 91,
+      "kacinma": 3,
+      "tp": 8,
+      "butce": 8.8
+    },
+    {
+      "kat": 7,
+      "bolgeSirasi": 2,
+      "tur": "normal",
+      "can": 36,
+      "hasar": 9.5,
+      "zirh": 2,
+      "isabet": 92,
+      "kacinma": 3,
+      "tp": 9,
+      "butce": 9.2
+    },
+    {
+      "kat": 8,
+      "bolgeSirasi": 2,
+      "tur": "boss",
+      "can": 42,
+      "hasar": 10.7,
+      "zirh": 2,
+      "isabet": 92,
+      "kacinma": 4,
+      "tp": 10,
+      "butce": 0
+    },
+    {
+      "kat": 9,
+      "bolgeSirasi": 3,
+      "tur": "normal",
+      "can": 49,
+      "hasar": 12,
+      "zirh": 2,
+      "isabet": 92,
+      "kacinma": 4,
+      "tp": 11,
+      "butce": 10.1
+    },
+    {
+      "kat": 10,
+      "bolgeSirasi": 3,
+      "tur": "normal",
+      "can": 58,
+      "hasar": 13.5,
+      "zirh": 3,
+      "isabet": 93,
+      "kacinma": 5,
+      "tp": 12,
+      "butce": 10.6
+    },
+    {
+      "kat": 11,
+      "bolgeSirasi": 3,
+      "tur": "normal",
+      "can": 68,
+      "hasar": 15.2,
+      "zirh": 3,
+      "isabet": 93,
+      "kacinma": 5,
+      "tp": 13,
+      "butce": 11
+    },
+    {
+      "kat": 12,
+      "bolgeSirasi": 3,
+      "tur": "boss",
+      "can": 80,
+      "hasar": 17.2,
+      "zirh": 3,
+      "isabet": 93,
+      "kacinma": 6,
+      "tp": 14,
+      "butce": 0
+    },
+    {
+      "kat": 13,
+      "bolgeSirasi": 4,
+      "tur": "normal",
+      "can": 94,
+      "hasar": 19.3,
+      "zirh": 3,
+      "isabet": 93,
+      "kacinma": 6,
+      "tp": 15,
+      "butce": 11.9
+    },
+    {
+      "kat": 14,
+      "bolgeSirasi": 4,
+      "tur": "normal",
+      "can": 111,
+      "hasar": 21.7,
+      "zirh": 4,
+      "isabet": 94,
+      "kacinma": 7,
+      "tp": 16,
+      "butce": 12.4
+    },
+    {
+      "kat": 15,
+      "bolgeSirasi": 4,
+      "tur": "normal",
+      "can": 131,
+      "hasar": 24.5,
+      "zirh": 4,
+      "isabet": 94,
+      "kacinma": 7,
+      "tp": 17,
+      "butce": 12.8
+    },
+    {
+      "kat": 16,
+      "bolgeSirasi": 4,
+      "tur": "boss",
+      "can": 154,
+      "hasar": 27.6,
+      "zirh": 4,
+      "isabet": 94,
+      "kacinma": 8,
+      "tp": 18,
+      "butce": 0
+    },
+    {
+      "kat": 17,
+      "bolgeSirasi": 5,
+      "tur": "normal",
+      "can": 181,
+      "hasar": 31.1,
+      "zirh": 5,
+      "isabet": 95,
+      "kacinma": 8,
+      "tp": 19,
+      "butce": 13.7
+    },
+    {
+      "kat": 18,
+      "bolgeSirasi": 5,
+      "tur": "normal",
+      "can": 212,
+      "hasar": 35,
+      "zirh": 5,
+      "isabet": 95,
+      "kacinma": 9,
+      "tp": 20,
+      "butce": 14.2
+    },
+    {
+      "kat": 19,
+      "bolgeSirasi": 5,
+      "tur": "normal",
+      "can": 250,
+      "hasar": 39.4,
+      "zirh": 5,
+      "isabet": 95,
+      "kacinma": 9,
+      "tp": 21,
+      "butce": 14.6
+    },
+    {
+      "kat": 20,
+      "bolgeSirasi": 5,
+      "tur": "boss",
+      "can": 294,
+      "hasar": 44.3,
+      "zirh": 6,
+      "isabet": 96,
+      "kacinma": 10,
+      "tp": 22,
+      "butce": 0
+    }
+  ],
+  "seviyeTP": [
+    36,
+    48,
+    60,
+    72,
+    84,
+    96,
+    108,
+    120,
+    132,
+    144,
+    156,
+    168,
+    180,
+    192,
+    204,
+    216,
+    228,
+    240,
+    252
+  ]
+}

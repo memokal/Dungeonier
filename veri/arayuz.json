@@ -1,0 +1,15 @@
+{
+  "aciklama": "Arayüzün bütün renk, yazı ve ölçü değerleri. Ekran koduna renk ya da ölçü elle yazılmaz.",
+  "renk": {
+    "bosluk": "#0e0f10", "panel": "#17181a", "yuzey": "#222427", "basili": "#2e3135", "cizgi": "#34373b",
+    "yazi": "#e8e4d8", "yazi2": "#b3aea1", "yazi3": "#928d81",
+    "secim": "#6db39a", "can": "#c8483d", "oz": "#4c86c6", "tehlike": "#e0503c", "tehlikeYazi": "#ff9a88", "iyi": "#83b56a", "kotuYazi": "#e88a7c", "ozYazi": "#8fbbe8",
+    "nadir": "#79a9d6", "lanetli": "#d0708f", "essiz": "#d9ae4e"
+  },
+  "yaziTipi": {"baslikVeSayi": "Jersey 20", "metin": "Barlow Semi Condensed"},
+  "yaziBoyu": {"ad": [56, 56], "buyukBaslik": [32, 32], "baslik": [24, 28], "sayi": [20, 20], "dugme": [16, 20], "metin": [15, 20], "kucuk": [13, 16]},
+  "yaziOlcegi": {"kucuk": 0.9, "orta": 1, "buyuk": 1.2},
+  "bosluk": [4, 8, 12, 16, 20, 24, 32, 40],
+  "olcu": {"kare": 40, "dokunma": 48, "anaDugme": 52, "yuva": [52, 48], "satir": 76, "kenar": 16, "simge": 32, "koseBasamagi": 2, "ustSerit": 80, "altSerit": 200},
+  "sure": {"basma": 100, "sayfa": 180, "sayi": 300, "uzunBasma": 350, "egri": [0.22, 1, 0.36, 1]}
+}

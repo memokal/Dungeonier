@@ -1,0 +1,13 @@
+[
+  {"id":"d_sarj","ad":"Şarj Özü","en":"Charge Essence","aciklama":"Bütün değneklerini doldurur.","etiket":["degnek"]},
+  {"id":"zehirli_bicak","ad":"Zehirli Bıçak","en":"Poisoned Knife","aciklama":"Fırlatma Bıçağı gibi; 4 yığın Zehir ekler.","etiket":["zehir","firlatma"]},
+  {"id":"gumus_bicak","ad":"Gümüş Bıçak","en":"Silver Knife","aciklama":"Fırlatma Bıçağı gibi; hasarı ışık, ölümsüze iki katı.","etiket":["isik","firlatma"]},
+  {"id":"don_bombasi","ad":"Don Bombası","en":"Frost Bomb","aciklama":"2 kare yarıçapta Beceri Gücünün 1.2 katı buz hasarı ve 4 yığın Üşüme.","etiket":["buz","firlatma","alan"]},
+  {"id":"yangin_bombasi","ad":"Yangın Bombası","en":"Fire Bomb","aciklama":"2 kare yarıçapta Beceri Gücünün 1.4 katı ateş hasarı ve 5 tur alev.","etiket":["ates","firlatma","alan"]},
+  {"id":"ors_tasi","ad":"Örs Taşı","en":"Anvil Stone","aciklama":"Bir ekipmana +1 yükseltme.","etiket":["yukseltme"]},
+  {"id":"talim_kitabi","ad":"Talim Kitabı","en":"Training Tome","aciklama":"Başka sınıflardan 3 beceri gösterir (1. ya da 2. kademe); seçilen 1. seviyede öğrenilir, puanla en çok 2. seviyeye çıkar.","etiket":["yetenek"]},
+  {"id":"bilgelik_tasi","ad":"Bilgelik Taşı","en":"Stone of Wisdom","aciklama":"+1 yetenek puanı. Koşuda en çok 2.","etiket":["yetenek"]},
+  {"id":"nitelik_iksiri","ad":"Kudret Özü","en":"Essence of Might","aciklama":"Seçtiğin niteliğe +1.","etiket":["nitelik"]},
+  {"id":"azik","ad":"Azık","en":"Provisions","aciklama":"Yalnız merdivende yenir: canın %50'si. Yemeden de inilebilir.","etiket":["can"]},
+  {"id":"demir_anahtar","ad":"Demir Anahtar","en":"Iron Key","aciklama":"Bulunduğu katın kilitli kapısını açar; kattan çıkınca kaybolur.","etiket":["anahtar"]}
+]

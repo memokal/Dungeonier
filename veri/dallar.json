@@ -1,0 +1,21 @@
+[
+  {"id":"cengaver.siper","sinif":"cengaver","ad":"Siper","en":"Bulwark","ozet":"Kalkanla ayakta kalıp düşmanı duvara çarpan dal"},
+  {"id":"cengaver.yarma","sinif":"cengaver","ad":"Yarma","en":"Cleaver","ozet":"Ağır silahla kalabalık biçen dal"},
+  {"id":"cengaver.kan","sinif":"cengaver","ad":"Kan","en":"Blood","ozet":"Az canla daha tehlikeli olan kanama dalı"},
+  {"id":"golge.suikast","sinif":"golge","ad":"Suikast","en":"Assassination","ozet":"Tek hedefi görünmeden bitiren dal"},
+  {"id":"golge.zehir","sinif":"golge","ad":"Zehir","en":"Venom","ozet":"Zehri yığıp yayan dal"},
+  {"id":"golge.hile","sinif":"golge","ad":"Hile","en":"Trickery","ozet":"Tuzak, bomba ve kukla dalı"},
+  {"id":"avci.nisan","sinif":"avci","ad":"Nişan","en":"Marksman","ozet":"Uzaktan, durarak vuran dal"},
+  {"id":"avci.yoldas","sinif":"avci","ad":"Yoldaş","en":"Companion","ozet":"Kurdunla birlikte avlanan dal"},
+  {"id":"avci.ruzgar","sinif":"avci","ad":"Rüzgâr","en":"Wind","ozet":"Nefesle vurup kaçan dal"},
+  {"id":"elementci.ates","sinif":"elementci","ad":"Ateş","en":"Fire","ozet":"Alanı yakan dal"},
+  {"id":"elementci.buz","sinif":"elementci","ad":"Buz","en":"Frost","ozet":"Donduran ve kıran dal"},
+  {"id":"elementci.yildirim","sinif":"elementci","ad":"Yıldırım","en":"Storm","ozet":"Sekip zincirleyen dal"},
+  {"id":"olucagiran.cagri","sinif":"olucagiran","ad":"Çağrı","en":"Summoning","ozet":"İskelet ordusu dalı"},
+  {"id":"olucagiran.kemik","sinif":"olucagiran","ad":"Kemik","en":"Bone","ozet":"Zırh delen, ceset patlatan dal"},
+  {"id":"olucagiran.lanet","sinif":"olucagiran","ad":"Lanet","en":"Curse","ozet":"Emen ve zayıflatan dal"},
+  {"id":"runkar.damga","sinif":"runkar","ad":"Damga","en":"Brand","ozet":"Silahına element kazıyan dal"},
+  {"id":"runkar.zemin","sinif":"runkar","ad":"Zemin","en":"Ground","ozet":"Yere rün çizip düşmanı üstüne çeken dal"},
+  {"id":"runkar.kutsal","sinif":"runkar","ad":"Kutsal","en":"Holy","ozet":"Işıkla koruyan ve ölüleri yakan dal"},
+  {"id":"ortak","sinif":"ortak","ad":"Ortak","en":"Common","ozet":"Her sınıfın alabildiği, koşulu olmayan yetenekler"}
+]

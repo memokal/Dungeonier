@@ -1,0 +1,12 @@
+[
+  {"id":"iletim","ad":"İletim","en":"Conduction","kosul":"islak","gelen":"yildirim","aciklama":"Hasar {a} katına çıkar ve birbirine değen bütün Islak hedeflere ve su karelerindekilere yarısı geçer.","d":{"a":1.5}},
+  {"id":"ani_donma","ad":"Ani Donma","en":"Flash Freeze","kosul":"islak","gelen":"buz","aciklama":"Hedef 2 tur Donmuş olur, Islak biter.","d":{}},
+  {"id":"buharlasma","ad":"Buharlaşma","en":"Steam","kosul":"islak","gelen":"ates","aciklama":"Islak biter, 1 kare yarıçapta 3 tur görüşü kapatan buhar çıkar.","d":{}},
+  {"id":"parcalama","ad":"Parçalama","en":"Shatter","kosul":"donmus","gelen":"fiziksel","aciklama":"O vuruşun hasarı {a} katına çıkar, zırh yok sayılır, donma biter.","d":{"a":1.5}},
+  {"id":"alevlenme","ad":"Alevlenme","en":"Ignition","kosul":"yag","gelen":"ates","aciklama":"Yağ kareleri zincirleme tutuşur: üstündekiler vuranın gücü kadar ateş hasarı ve 4 tur Yanma alır.","d":{}},
+  {"id":"gaz_patlamasi","ad":"Gaz Patlaması","en":"Gas Explosion","kosul":"zehirli_gaz","gelen":"ates","aciklama":"Birbirine değen bütün gaz patlar: içindekiler ve 1 kare yakını vuranın gücünün {a} katı ateş hasarı alır.","d":{"a":1.5}},
+  {"id":"kan_emici","ad":"Kan Emici","en":"Blood Siphon","kosul":"kanama","gelen":"golge","aciklama":"Bütün Kanama yığınları biter; yığın başına vuranın gücünün {a} katı can vurana geçer (tur başına 1 kez).","d":{"a":0.08}},
+  {"id":"arinma","ad":"Arınma","en":"Purge","kosul":"lanetli","gelen":"isik","aciklama":"Lanet biter, hasar {a} katına çıkar.","d":{"a":1.4}},
+  {"id":"sonme","ad":"Sönme","en":"Quench","kosul":"yanma","gelen":"buz","aciklama":"Yanma biter; hedefe Üşüme yerine Zırh Kırığı (3 tur) uygulanır.","d":{}},
+  {"id":"asiri_isi","ad":"Aşırı Isı","en":"Thermal Shock","kosul":"donmus","gelen":"ates","aciklama":"Donma biter, hasar {a} katına çıkar ve hedef Islak olur.","d":{"a":1.4}}
+]

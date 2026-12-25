@@ -1,0 +1,11 @@
+[
+  {"id":"agirlastiran","ad":"Ağırlaştıran","en":"Burdening","yer":"hepsi","aciklama":"En çok Nefes {a} azalır.","d":{"a":1}},
+  {"id":"kan_bedeli","ad":"Kan Bedeli","en":"Blood Price","yer":"silah","aciklama":"Her saldırı canının %{a} kadarını alır (en az 1); canı 1'in altına indirmez.","d":{"a":1}},
+  {"id":"gurultulu","ad":"Gürültülü","en":"Noisy","yer":"hepsi","aciklama":"Fark edilme mesafesi {a} kare artar.","d":{"a":3}},
+  {"id":"kirilgan","ad":"Kırılgan","en":"Fragile","yer":"zirh","aciklama":"Kritik yiyince hasar %{a} fazla.","d":{"a":30}},
+  {"id":"ac_gozlu","ad":"Aç Gözlü","en":"Greedy","yer":"hepsi","aciklama":"Bulduğun altın %{a} azalır.","d":{"a":40}},
+  {"id":"isirgan","ad":"Isırgan","en":"Stinging","yer":"hepsi","aciklama":"İksir ve azık %{a} az iyileştirir.","d":{"a":25}},
+  {"id":"odaksiz","ad":"Odaksız","en":"Unfocused","yer":"hepsi","aciklama":"Becerilerin Öz bedeli +{a}.","d":{"a":1}},
+  {"id":"cagiran","ad":"Çağıran","en":"Beckoning","yer":"silah","aciklama":"Öldürmelerin %{a} olasılıkla hayalet kaldırır (TP ve eşya vermez).","d":{"a":8}},
+  {"id":"dar_gozlu","ad":"Dar Gözlü","en":"Blinkered","yer":"baslik","aciklama":"Görüş mesafen {a} kare azalır.","d":{"a":2}}
+]

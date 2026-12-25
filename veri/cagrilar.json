@@ -1,0 +1,8 @@
+[
+  {"id":"kurt","ad":"Kurt","en":"Wolf","can":"yetenek","hasar":"yetenek","hiz":100,"not":"Hedefin yanına koşar; can %25 altında geri çekilir."},
+  {"id":"iskelet","ad":"İskelet Hizmetkâr","en":"Skeleton Servant","can":"yetenek","hasar":"yetenek","hiz":100,"not":"Önüne geçer."},
+  {"id":"golem","ad":"Kemik Golem","en":"Bone Golem","can":"yetenek","hasar":"yetenek","hiz":150,"not":"Düşmanları üstüne çeker."},
+  {"id":"kukla","ad":"Kukla","en":"Decoy","can":"yetenek","hasar":"yok","hiz":0,"not":"Yerinde durur."},
+  {"id":"hayalet_kilic","ad":"Hayalet Kılıç","en":"Spectral Blade","can":"1 vuruş","hasar":"0.4 BG","hiz":50,"not":"Uçar; 6 tur."},
+  {"id":"hayalet","ad":"Hayalet","en":"Ghost","can":"1.5 BG","hasar":"0.5 BG","hiz":100,"not":"Uçar; 10 tur."}
+]

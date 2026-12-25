@@ -1,0 +1,10 @@
+[
+  {"id":"cevik_s","ad":"Çevik","en":"Swift","aciklama":"Hızı iki katı, canı %{a} az.","d":{"a":15}},
+  {"id":"zirhli_s","ad":"Zırhlı","en":"Armored","aciklama":"Zırhı 2 katı + 2.","d":{}},
+  {"id":"patlayan_s","ad":"Uğursuz","en":"Volatile","aciklama":"Ölünce 1 tur sonra 2 kare yarıçapta kat hasarının {a} katı patlar.","d":{"a":1.5}},
+  {"id":"vampir_s","ad":"Kana Susamış","en":"Bloodthirsty","aciklama":"Verdiği hasar kadar iyileşir.","d":{}},
+  {"id":"bolunen_s","ad":"İkiz","en":"Twinned","aciklama":"Can %50'ye inince yarı canlı bir kopyası çıkar.","d":{}},
+  {"id":"lanetleyen_s","ad":"Lanetleyen","en":"Hexing","aciklama":"Vuruşu {a} tur Lanetli ve Zayıf.","d":{"a":3}},
+  {"id":"kalkanli_s","ad":"Korunmuş","en":"Warded","aciklama":"Her 6 turda canının %{a} kadarı kalkan.","d":{"a":15}},
+  {"id":"komutan_s","ad":"Komutan","en":"Commanding","aciklama":"3 kare içindeki yoldaşları %{a} fazla vurur.","d":{"a":30}}
+]

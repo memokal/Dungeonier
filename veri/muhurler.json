@@ -1,0 +1,12 @@
+[
+  {"seviye":1,"ad":"Keskin Dişler","en":"Sharp Fangs","aciklama":"Canavar hasarı %10 fazla."},
+  {"seviye":2,"ad":"Kıt Azık","en":"Lean Rations","aciklama":"Koşuda 2 azık az."},
+  {"seviye":3,"ad":"Soylu Kan","en":"Noble Blood","aciklama":"Her normal katta 1 soylu daha."},
+  {"seviye":4,"ad":"Pahalı Pazar","en":"Dear Market","aciklama":"Tüccar fiyatları %30 fazla."},
+  {"seviye":5,"ad":"Uyanık Zindan","en":"Wakeful Dungeon","aciklama":"Canavarlar 2 kare uzaktan fark eder."},
+  {"seviye":6,"ad":"Kalın Deri","en":"Thick Hide","aciklama":"Canavar canı %15 fazla."},
+  {"seviye":7,"ad":"Az Örs","en":"Scarce Anvils","aciklama":"Koşuda 3 Örs Taşı az."},
+  {"seviye":8,"ad":"Çifte Soylu","en":"Double Noble","aciklama":"Soylular 2 özellik taşır."},
+  {"seviye":9,"ad":"Kızgın Efendiler","en":"Wrathful Lords","aciklama":"Bosslar bir faz ileriden başlar."},
+  {"seviye":10,"ad":"Son Mühür","en":"Final Seal","aciklama":"Kamplar iyileştirmez; Şifa İksiri %15 az iyileştirir."}
+]

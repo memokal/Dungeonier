@@ -1,0 +1,10 @@
+[
+  {"id":"kalkan","ad":"Kalkan","en":"Shield","kademeli":true,"aciklama":"+{a} zırh. Siper alınca engellenen hasar %50 yerine %{b}.","d":{"a":[1,2,3,4,5],"b":[60,65,70,75,80]},"etiket":["kalkan"],"kademeIdleri":["kalkan_1","kalkan_2","kalkan_3","kalkan_4","kalkan_5"]},
+  {"id":"ikinci_hancer","ad":"Sol El Hançeri","en":"Offhand Dagger","kademeli":true,"aciklama":"Yakın saldırıdan sonra %{a} olasılıkla silah hasarının yarısıyla bir kez daha vurur.","d":{"a":[20,25,30,35,40]},"etiket":["cevik","efsun"],"kademeIdleri":["ikinci_hancer_1","ikinci_hancer_2","ikinci_hancer_3","ikinci_hancer_4","ikinci_hancer_5"]},
+  {"id":"sadak","ad":"Sadak","en":"Quiver","kademeli":true,"aciklama":"Menzilli hasar +%{a}; her 5. atış delici olur (arkasındakine de vurur).","d":{"a":[6,9,12,15,18]},"etiket":["menzil"],"kademeIdleri":["sadak_1","sadak_2","sadak_3","sadak_4","sadak_5"]},
+  {"id":"kure","ad":"Küre","en":"Orb","kademeli":true,"aciklama":"Beceri Gücü +%{a}, en çok Öz +{b}.","d":{"a":[6,9,12,15,18],"b":[1,2,3,4,5]},"etiket":["oz","element"],"kademeIdleri":["kure_1","kure_2","kure_3","kure_4","kure_5"]},
+  {"id":"mesale","ad":"Meşale","en":"Torch","kademeli":false,"aciklama":"Görüş +2; yakın saldırı %{a} olasılıkla 3 tur Yanma. Fark edilme mesafen 2 artar.","d":{"a":20},"etiket":["ates"]},
+  {"id":"ruh_feneri","ad":"Ruh Feneri","en":"Soul Lantern","kademeli":false,"aciklama":"Çağrılarının hasarı ve canı %{a} fazla.","d":{"a":20},"etiket":["cagri"]},
+  {"id":"can_kadehi","ad":"Kan Kadehi","en":"Blood Chalice","kademeli":false,"aciklama":"Her {a}. öldürmede en çok canının %{b} kadarı iyileşir.","d":{"a":5,"b":5},"etiket":["can_calma"]},
+  {"id":"tilsimli_eldiven","ad":"Bombacı Kuşağı","en":"Bomber's Belt","kademeli":false,"aciklama":"Her kata girişte rastgele bir fırlatılabilir eşya verir; fırlatma menzili +{a}.","d":{"a":2},"etiket":["firlatma"]}
+]

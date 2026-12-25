@@ -1,0 +1,78 @@
+{
+  "aciklama": "Görsel efektlerin tarifi. Efektler resim değil koddur; örneği ornek-ekranlar/canli.html. Renkler sıcaktan soğuğa: çekirdek, parlak, ana, sönük.",
+  "renk": {
+    "ates": ["#fff3c4", "#ffb13d", "#f2581f", "#7a1f12"], "buz": ["#ffffff", "#c9f0ff", "#74c2ee", "#2f6fb0"], "yildirim": ["#ffffff", "#b9e4ff", "#5aa0ff", "#2b4fc0"],
+    "zehir": ["#eaff9a", "#9bd63f", "#4a8f2a", "#24481c"], "kan": ["#ff8a78", "#d23a34", "#8a1f22", "#3f1013"], "golge": ["#e3c8ff", "#a874e8", "#5a3a9a", "#1d1433"],
+    "isik": ["#ffffff", "#fff0a8", "#ffc94a", "#a8701c"], "fiziksel": ["#ffffff", "#ffe08a", "#ff9a3d", "#8a3a18"], "toprak": ["#f0dcae", "#b99a63", "#7a6140", "#3a2f22"],
+    "ruzgar": ["#ffffff", "#d8f5ea", "#8fd0b8", "#3f7a6a"], "run": ["#e6ffff", "#7df0f0", "#28a9b8", "#12505e"], "kemik": ["#fffbe8", "#e0d4b0", "#a3946c", "#4d4430"], "su": ["#ffffff", "#b5e6ff", "#4f9fd0", "#1f4f78"], "duman": ["#d6d2c8", "#a19c90", "#6b675e", "#35332f"]
+  },
+  "siddet": {
+    "aciklama": "Vuruşun ağırlığı. dur = kare dondurma ms, sars = en çok sarsıntı (birim), parca = parçacık sayısı, isik = ışık yarıçapı (kare), parla = ekran parlaması (0-1).",
+    "1": {"dur": 35, "sars": 0, "parca": 10, "isik": 0, "parla": 0},
+    "2": {"dur": 60, "sars": 2, "parca": 22, "isik": 2.5, "parla": 0},
+    "3": {"dur": 80, "sars": 5, "parca": 46, "isik": 4, "parla": 0.12},
+    "4": {"dur": 120, "sars": 9, "parca": 90, "isik": 6, "parla": 0.25}
+  },
+  "bicim": {
+    "yay_vurus": "Silah elde döner, arkasında kalınlaşan hilal iz; isabette kıvılcım, hedef beyazlar ve geri teper.",
+    "saplama": "Silah ileri uzanır, düz ince iz; isabette tek noktadan dar kıvılcım yelpazesi.",
+    "halka_vurus": "Silah tam tur döner, çevrede kapanan iz halkası, zeminden toz kalkar.",
+    "ezme": "Silah yukarıdan iner; zeminde çatlak, toz halkası, taş parçaları sıçrar.",
+    "atis": "Uçan nesne ve arkasında kısalan iz; isabette saplanma titremesi ve parça.",
+    "mermi": "Elde toplanma (parçacıklar içe akar, ışık büyür), iz bırakan parlak mermi, isabette patlama.",
+    "patlama": "Beyaz çekirdek, genişleyen halka, dışa saçılan parçacık, yükselen duman, zeminde iz.",
+    "zincir": "Hedeften hedefe kırılan çizgi; her sıçrama 90 ms arayla, çizgi 45 ms'de bir şekil değiştirir.",
+    "isin": "Kaynaktan hedefe kalınlaşıp incelen düz ışın; iki ucunda parlama.",
+    "yagmur": "Gölgeler zeminde belirir, nesneler yukarıdan aralıklarla düşer, her biri küçük toz çıkarır.",
+    "gokten": "Zeminde büyüyen gölge, yukarıdan inen dev nesne ve ışığı, sonra şiddeti bir üst patlama.",
+    "duvar": "Kareler sırayla yerden yükselir (40 ms arayla), üst kenarda parçacık.",
+    "bulut": "Kareleri dolduran, yavaş dönen yumuşak kümeler; kenarlarda incelir.",
+    "zemin_isareti": "Zemine çizgi çizgi kazınan işaret, bitince bir kez parlar, sonra kısık ışıkla bekler.",
+    "aura": "Ayaktan başa yükselen iki halka, gövde kenarı renkle yanar, sonra etkiyi taşıyan ince parçacık kalır.",
+    "zirh": "Parçalar dışarıdan gövdeye kapanır, son parçada kısa parıltı; etki sürerken gövde kenarında ince renk.",
+    "sicrama": "Kalkış yerinde soluk kopyalar kalır, varışta toz halkası.",
+    "isinlanma": "Gövde dikey çizgilere ayrılıp kaybolur, varışta tersinden toplanır.",
+    "cagirma": "Zeminde halka, içinden yükselen canlı, çevrede dağılan toprak ve ışık.",
+    "emme": "Hedeften sana akan kıvrımlı parçacık akımı; ulaşınca gövde kenarı parlar.",
+    "lanet": "Hedefin üstünde beliren işaret aşağı iner ve gövdeye geçer, renk bir an solar.",
+    "narasi": "Ağızdan dışa üç kesik halka, çevredekiler geriye yaslanır.",
+    "yok_olma": "Gövde aşağıdan yukarı dumana dönüşür, yerinde kısa süre iz kalır.",
+    "donusum": "Kısa durma, gövde rengi içten dışa değişir, ekran kenarında ilgili renk; etki boyunca parçacık."
+  },
+  "silah": {"kilic": "yay_vurus", "balta": "yay_vurus", "topuz": "ezme", "hancer": "saplama", "mizrak": "saplama", "yay": "atis", "asa": "mermi", "pence": "yay_vurus"},
+  "yetenek": {
+    "kalkan_darbesi": ["ezme", "fiziksel", 2], "karsilik": ["zirh", "fiziksel", 1], "yasayan_kale": ["donusum", "toprak", 3], "savurus": ["halka_vurus", "fiziksel", 2], "hucum": ["sicrama", "fiziksel", 3], "deprem": ["ezme", "toprak", 4],
+    "kan_akitan": ["yay_vurus", "kan", 2], "savas_narasi": ["narasi", "kan", 2], "olumsuz_ofke": ["donusum", "kan", 3],
+    "golge_adimi": ["isinlanma", "golge", 2], "gozden_kaybol": ["yok_olma", "golge", 1], "olum_dansi": ["donusum", "golge", 3], "zehirli_agiz": ["aura", "zehir", 1], "zehir_bulutu": ["bulut", "zehir", 2], "salgin": ["donusum", "zehir", 3],
+    "tuzak_kur": ["zemin_isareti", "fiziksel", 1], "duman_perdesi": ["bulut", "duman", 1], "kukla_ustasi": ["cagirma", "duman", 2],
+    "delici_ok": ["atis", "ruzgar", 2], "bacak_atisi": ["atis", "fiziksel", 1], "ok_yagmuru": ["yagmur", "fiziksel", 3], "yoldas_cagir": ["cagirma", "ruzgar", 2], "saldir": ["narasi", "kan", 1], "alfa": ["donusum", "ruzgar", 3],
+    "geri_sicrayis": ["sicrama", "ruzgar", 1], "firtina_hizi": ["aura", "ruzgar", 2], "ruzgarin_cocugu": ["donusum", "ruzgar", 3],
+    "ates_topu": ["mermi", "ates", 3], "alev_duvari": ["duvar", "ates", 2], "meteor": ["gokten", "ates", 4], "buz_oku": ["mermi", "buz", 2], "buz_zirhi": ["zirh", "buz", 2], "mutlak_sifir": ["patlama", "buz", 4],
+    "zincir_yildirim": ["zincir", "yildirim", 3], "simsek_adimi": ["isinlanma", "yildirim", 2], "firtina_kalbi": ["donusum", "yildirim", 4],
+    "iskelet_kaldir": ["cagirma", "golge", 2], "kemik_golem": ["cagirma", "kemik", 3], "ordunun_efendisi": ["donusum", "golge", 3], "kemik_mizrak": ["atis", "kemik", 2], "kemik_hapis": ["duvar", "kemik", 2], "ceset_patlat": ["patlama", "kan", 4],
+    "can_emme": ["emme", "kan", 2], "zayiflatma": ["lanet", "golge", 1], "ecel": ["lanet", "golge", 4],
+    "element_damgasi": ["aura", "run", 1], "run_patlamasi": ["patlama", "run", 3], "uclu_damga": ["donusum", "run", 3], "patlama_runu": ["zemin_isareti", "ates", 1], "tas_duvar": ["duvar", "toprak", 2], "kadim_cember": ["zemin_isareti", "run", 4],
+    "isik_darbesi": ["isin", "isik", 2], "kutsal_kalkan": ["zirh", "isik", 2], "safak": ["patlama", "isik", 4]
+  },
+  "degnek": {"d_alev": ["mermi", "ates", 2], "d_don": ["isin", "buz", 2], "d_simsek": ["zincir", "yildirim", 2], "d_itme": ["narasi", "ruzgar", 2], "d_kok": ["duvar", "zehir", 1], "d_curume": ["lanet", "zehir", 2], "d_emme": ["emme", "kan", 2], "d_isik": ["isin", "isik", 2]},
+  "tepkime": {
+    "iletim": ["zincir", "yildirim", 3], "ani_donma": ["zirh", "buz", 2], "buharlasma": ["bulut", "duman", 1], "parcalama": ["patlama", "buz", 3], "alevlenme": ["duvar", "ates", 3],
+    "gaz_patlamasi": ["patlama", "ates", 4], "kan_emici": ["emme", "kan", 2], "arinma": ["patlama", "isik", 2], "sonme": ["bulut", "duman", 1], "asiri_isi": ["patlama", "ates", 3]
+  },
+  "boss": {
+    "balyoz": ["ezme", "toprak", "Yürürken zemin titrer. Fıçı balyozu her vuruşta şarap sıçratır."], "anac": ["bulut", "zehir", "Sırtındaki yumurtalar nabız gibi parlar, çevresinde sinek bulutu."],
+    "kral_iskelet": ["yay_vurus", "golge", "Göğsündeki mavi ateş fazla büyür. Kılıcının izi mavi."], "ocak_ustasi": ["ezme", "ates", "Göğüs ocağı her saldırıdan önce parlar, omuz bacaları duman atar."],
+    "ayaz_ejder": ["isin", "buz", "Boğazı nefesten 1 tur önce ışır, geçtiği karelerde kırağı kalır."], "kor_lordu": ["patlama", "ates", "Zırhındaki lav damarları fazla hızlanır, tacı can azaldıkça büyür."],
+    "bosluk_efendisi": ["isinlanma", "golge", "Arkasında dönen tutulma halkası. Son fazda sahnenin renkleri solar, yalnız o ve sen renkli kalırsınız."]
+  },
+  "bolge": {
+    "mahzen": "Meşale ışığı, ışıkta yüzen toz, damlayan su.", "bataklik": "Yerden kayan sis, parlayan mantarlar, ateş böcekleri, suda kabarcık.", "kript": "Titreyen mumlar, soğuk ışık huzmeleri, geçince dağılan toz.", "dokumhane": "Yükselen kıvılcımlar, buhar püskürmesi, kızıl titreşen ışık.",
+    "buz": "Süzülen kar taneleri, kristallerde gezen parıltı, nefes buharı.", "kor": "Yükselen küller, ısı dalgası, lavdan sıçrayan damlalar.", "bosluk": "Aşağıdan yukarı süzülen mor zerreler, uçurumda yavaş dönen yıldızlar, süzülen taş parçaları."
+  },
+  "durum": {
+    "yanma": "Gövdeden yükselen alev parçaları, yanında küçük titrek ışık.", "islak": "Aşağı süzülen damlalar, gövdede hafif parlaklık.", "usume": "Gövdeye mavi ton, ağızdan buhar.", "donmus": "Gövde buz mavisi ve hareketsiz, ayakta buz dikitleri; bitince ya da vurulunca parçalar saçılır.", "carpilma": "Gövdede 100-200 ms arayla kısa şimşek çizgileri.",
+    "zehir": "Yükselen yeşil kabarcıklar, tur başında gövde bir kez yeşillenir.", "kanama": "Yürüdükçe zeminde solan kan lekesi.", "sersem": "Baş üstünde dönen üç yıldız, gövde yana yatık.", "kok": "Ayakları saran kökler, yürümek isteyince gerilir.", "korluk": "Göz hizasında koyu bant.",
+    "zayif": "Gövde hafif çöker, renk biraz solar.", "zirh_kirigi": "Gövdede çatlak çizgisi, başlarken metal parçası düşer.", "korku": "Gövde titrer, üstünde koyu sis.", "yavas": "Nefes alma yarı hızda, ayakta ağır iz.", "hizli": "Hareket ederken iki soluk kopya.", "gorunmez": "Gövde %35 saydam, kenarı dalgalı.", "kalkan": "Gövde çevresinde ince altıgen parıltı, hasar alınca o yanda çatlar.",
+    "lanetli": "Çevrede yavaş dönen mor zerreler.", "susma": "Ağız önünde kapanan halka.", "ucma": "Gövde yerden yüksek ve süzülür, gölge küçülür.", "guclu": "Silah ve yumruk renkle yanar."
+  }
+}

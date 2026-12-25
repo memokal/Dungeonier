@@ -1,0 +1,95 @@
+{
+ "aciklama": "Kahramanın kemikleri. Bütün kıyafetler aynı ölçüye oturtulur, bu yüzden el ve boyun noktaları kıyafetten bağımsızdır. Açı derece, artı yön öne (sağa). Diz ve dirsek alt parçanın ek açısıdır. Ayak yere araçça oturtulur. silah: silah resminin ekranda saat yönünde kaç derece döneceği (resim sağ üste bakar).",
+ "tuval": [80, 80],
+ "ayak": [40, 74],
+ "parca": {
+  "govde": {"boy": 25, "enFazla": 25, "bag": [ 0, -40 ]},
+  "etek": {"boy": 12, "enFazla": 25, "bag": [ 0, -21 ]},
+  "onKol": {"boy": 21, "enAz": 7, "enFazla": 10, "bag": [ -7, -38 ], "eklem": 10},
+  "arkaKol": {"boy": 20, "enAz": 7, "enFazla": 10, "bag": [ 7, -38 ], "eklem": 10},
+  "onBacak": {"boy": 21, "enAz": 11, "enFazla": 14, "bag": [ -4, -21 ], "eklem": 10},
+  "arkaBacak": {"boy": 21, "enAz": 11, "enFazla": 14, "bag": [ 4, -21 ], "eklem": 10},
+  "kafa": {"boy": 21, "enFazla": 24, "bag": [ 1, -36 ]},
+  "ust": {"boy": 17, "enFazla": 32, "bag": [ 1, -46 ]},
+  "tac": {"boy": 9, "enFazla": 26, "bag": [ 1, -49 ]},
+  "tam": {"boy": 26, "enFazla": 30, "bag": [ 1, -35 ]},
+  "sirt": {"boy": 33, "enFazla": 26, "bag": [ -3, -40 ]}
+ },
+ "kareler": [
+  {"ad": "dur", "govde": 0, "onKol": 2, "onDirsek": 16, "arkaKol": 14, "arkaDirsek": 22, "onBacak": -5, "arkaBacak": 6, "silah": 4},
+  {"ad": "yuru1", "govde": 4, "onKol": -18, "onDirsek": 22, "arkaKol": 24, "arkaDirsek": 24, "onBacak": 26, "onDiz": -6, "arkaBacak": -24, "arkaDiz": -24, "silah": 18},
+  {"ad": "yuru2", "govde": 4, "onKol": -11, "onDirsek": 22, "arkaKol": 20, "arkaDirsek": 24, "onBacak": 17, "onDiz": -14, "arkaBacak": -10, "arkaDiz": -54, "silah": 15},
+  {"ad": "yuru3", "govde": 4, "onKol": 0, "onDirsek": 22, "arkaKol": 12, "arkaDirsek": 24, "onBacak": 3, "onDiz": -6, "arkaBacak": 12, "arkaDiz": -50, "silah": 9},
+  {"ad": "yuru4", "govde": 4, "onKol": 11, "onDirsek": 30, "arkaKol": 6, "arkaDirsek": 24, "onBacak": -12, "onDiz": -8, "arkaBacak": 28, "arkaDiz": -18, "silah": 3},
+  {"ad": "yuru5", "govde": 4, "onKol": 20, "onDirsek": 30, "arkaKol": 7, "arkaDirsek": 24, "onBacak": -24, "onDiz": -24, "arkaBacak": 26, "arkaDiz": -6, "silah": -2},
+  {"ad": "yuru6", "govde": 4, "onKol": 10, "onDirsek": 30, "arkaKol": 10, "arkaDirsek": 24, "onBacak": -10, "onDiz": -54, "arkaBacak": 17, "arkaDiz": -14, "silah": 4},
+  {"ad": "yuru7", "govde": 4, "onKol": -7, "onDirsek": 22, "arkaKol": 15, "arkaDirsek": 24, "onBacak": 12, "onDiz": -50, "arkaBacak": 3, "arkaDiz": -6, "silah": 13},
+  {"ad": "yuru8", "govde": 4, "onKol": -19, "onDirsek": 22, "arkaKol": 20, "arkaDirsek": 24, "onBacak": 28, "onDiz": -18, "arkaBacak": -12, "arkaDiz": -8, "silah": 19},
+  {"ad": "hazirlik1", "x": -1, "govde": -5, "onKol": -60, "onDirsek": 30, "arkaKol": 26, "arkaDirsek": 20, "onBacak": -12, "onDiz": -8, "arkaBacak": 14, "arkaDiz": -10, "silah": -40},
+  {"ad": "hazirlik2", "x": -3, "govde": -11, "onKol": -140, "onDirsek": 20, "arkaKol": 38, "arkaDirsek": 14, "onBacak": -22, "onDiz": -12, "arkaBacak": 22, "arkaDiz": -22, "silah": -96},
+  {"ad": "vurus1", "x": 2, "govde": 4, "onKol": 152, "onDirsek": 14, "arkaKol": 10, "arkaDirsek": 24, "onBacak": -20, "onDiz": -8, "arkaBacak": 26, "arkaDiz": -14, "silah": -22},
+  {"ad": "vurus2", "x": 6, "govde": 15, "onKol": 72, "onDirsek": 4, "arkaKol": -18, "arkaDirsek": 26, "onBacak": -30, "onDiz": -6, "arkaBacak": 36, "arkaDiz": -20, "silah": 62},
+  {"ad": "vurus3", "x": 4, "govde": 11, "onKol": 30, "onDirsek": 8, "arkaKol": -8, "arkaDirsek": 28, "onBacak": -24, "onDiz": -8, "arkaBacak": 28, "arkaDiz": -18, "silah": 92},
+  {"ad": "sapla1", "x": -3, "govde": -6, "onKol": -52, "onDirsek": 96, "arkaKol": 44, "arkaDirsek": 10, "onBacak": -18, "onDiz": -14, "arkaBacak": 18, "arkaDiz": -20, "silah": 44},
+  {"ad": "sapla2", "x": 7, "govde": 14, "onKol": 84, "onDirsek": 2, "arkaKol": -30, "arkaDirsek": 20, "onBacak": -32, "onDiz": -4, "arkaBacak": 38, "arkaDiz": -24, "silah": 46},
+  {"ad": "nisan1", "govde": -2, "onKol": 50, "onDirsek": 44, "arkaKol": 86, "arkaDirsek": 2, "onBacak": -14, "arkaBacak": 16, "arkaDiz": -6, "silah": 45, "silahEli": "arka"},
+  {"ad": "nisan2", "x": -1, "govde": -5, "onKol": -30, "onDirsek": 126, "arkaKol": 90, "arkaDirsek": 0, "onBacak": -16, "arkaBacak": 18, "arkaDiz": -8, "silah": 45, "silahEli": "arka"},
+  {"ad": "buyu1", "x": -1, "govde": -6, "onKol": 30, "onDirsek": 84, "arkaKol": 36, "arkaDirsek": 80, "onBacak": -10, "arkaBacak": 12, "arkaDiz": -8, "silah": -46},
+  {"ad": "buyu2", "x": 2, "govde": 6, "onKol": 112, "onDirsek": 6, "arkaKol": 84, "arkaDirsek": 8, "onBacak": -18, "arkaBacak": 22, "arkaDiz": -12, "silah": -6},
+  {"ad": "siper", "x": -1, "govde": -4, "onKol": -20, "onDirsek": 50, "arkaKol": 70, "arkaDirsek": 24, "onBacak": -20, "onDiz": -16, "arkaBacak": 22, "arkaDiz": -26, "silah": -20},
+  {"ad": "vurulma", "x": -4, "govde": -15, "onKol": 44, "onDirsek": 26, "arkaKol": 62, "arkaDirsek": 20, "onBacak": 14, "onDiz": -24, "arkaBacak": -12, "arkaDiz": -6, "silah": 40}
+ ],
+ "kipler": {
+  "aciklama": "Kare adı ve kaç ms durduğu. Vuruş karesinde (yildizli) dondurma, sarsıntı ve efekt oynar.",
+  "dur": [
+   ["dur", 1000]
+  ],
+  "yuru": [
+   ["yuru1", 75],
+   ["yuru2", 75],
+   ["yuru3", 75],
+   ["yuru4", 75],
+   ["yuru5", 75],
+   ["yuru6", 75],
+   ["yuru7", 75],
+   ["yuru8", 75]
+  ],
+  "savur": [
+   ["hazirlik1", 50],
+   ["hazirlik2", 90],
+   ["vurus1", 35],
+   ["vurus2", 110, "yildiz"],
+   ["vurus3", 80]
+  ],
+  "sapla": [
+   ["sapla1", 100],
+   ["sapla2", 120, "yildiz"],
+   ["dur", 60]
+  ],
+  "nisan": [
+   ["nisan1", 70],
+   ["nisan2", 130],
+   ["nisan1", 80, "yildiz"]
+  ],
+  "buyu": [
+   ["buyu1", 170],
+   ["buyu2", 190, "yildiz"]
+  ],
+  "siper": [
+   ["siper", 300]
+  ],
+  "vurulma": [
+   ["vurulma", 140]
+  ]
+ },
+ "aileKipi": {
+  "kilic": "savur",
+  "balta": "savur",
+  "topuz": "savur",
+  "pence": "sapla",
+  "hancer": "sapla",
+  "mizrak": "sapla",
+  "yay": "nisan",
+  "asa": "buyu"
+ }
+}

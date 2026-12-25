@@ -1,0 +1,23 @@
+[
+  {"id":"yanma","ad":"Yanma","en":"Burning","tur":"kotu","yigilma":"sure","aciklama":"Her tur, uygulayanın gücünün {a} katı ateş hasarı. Yanıcı zemini tutuşturur. Suya girince söner.","d":{"a":0.2}},
+  {"id":"islak","ad":"Islak","en":"Wet","tur":"notr","yigilma":"sure","aciklama":"Ateş hasarı %{a} az, buz ve yıldırım tepkimelerine açık. Yanmayı söndürür.","d":{"a":30}},
+  {"id":"usume","ad":"Üşüme","en":"Chilled","tur":"kotu","yigilma":"yigin","aciklama":"Yığın başına %{a} yavaş hareket ve saldırı (en çok 4). {b} yığında Donmuşa döner, yığınlar silinir. Tur başına 1 yığın azalır; Üşümenin eklendiği tur azalmaz.","d":{"a":10,"b":5}},
+  {"id":"donmus","ad":"Donmuş","en":"Frozen","tur":"kotu","yigilma":"sure","aciklama":"Hareket edemez, saldıramaz. İlk fiziksel vuruş Parçalama tetikler ve donmayı bitirir. Biten hedef {a} tur yeniden donmaz.","d":{"a":4}},
+  {"id":"carpilma","ad":"Çarpılma","en":"Shocked","tur":"kotu","yigilma":"sure","aciklama":"İsabeti {a} düşer; her tur %{b} olasılıkla o turu kaçırır (boss kaçırmaz).","d":{"a":15,"b":25}},
+  {"id":"zehir","ad":"Zehir","en":"Poison","tur":"kotu","yigilma":"yigin","aciklama":"Tur başında yığın × uygulayanın gücünün {a} katı zehir hasarı, sonra 1 yığın azalır. En çok {b} yığın.","d":{"a":0.06,"b":12}},
+  {"id":"kanama","ad":"Kanama","en":"Bleeding","tur":"kotu","yigilma":"yigin","aciklama":"Hareket eder ya da saldırırsa yığın × uygulayanın gücünün {a} katı fiziksel hasar (zırh işlemez). Tur başına 1 yığın azalır. En çok {b} yığın.","d":{"a":0.08,"b":10}},
+  {"id":"sersem","ad":"Sersem","en":"Stunned","tur":"kotu","yigilma":"sure","aciklama":"Hiçbir şey yapamaz. Biten hedef {a} tur yeniden Sersem olmaz.","d":{"a":3}},
+  {"id":"kok","ad":"Kök","en":"Rooted","tur":"kotu","yigilma":"sure","aciklama":"Yürüyemez, itilemez; saldırabilir.","d":{}},
+  {"id":"korluk","ad":"Körlük","en":"Blinded","tur":"kotu","yigilma":"sure","aciklama":"Görüş 1 kare; isabet {a} düşer. Menzilli canavar ateş edemez.","d":{"a":30}},
+  {"id":"zayif","ad":"Zayıf","en":"Weakened","tur":"kotu","yigilma":"sure","aciklama":"Verdiği hasar %{a} az.","d":{"a":30}},
+  {"id":"zirh_kirigi","ad":"Zırh Kırığı","en":"Sundered","tur":"kotu","yigilma":"sure","aciklama":"Zırhı yarıya iner.","d":{}},
+  {"id":"korku","ad":"Korku","en":"Feared","tur":"kotu","yigilma":"sure","aciklama":"Kaynaktan kaçar. Hasar alınca %{a} olasılıkla biter. Boss yerine 1 tur Zayıf olur.","d":{"a":50}},
+  {"id":"yavas","ad":"Yavaş","en":"Slowed","tur":"kotu","yigilma":"sure","aciklama":"Hareket süresi iki katı.","d":{}},
+  {"id":"hizli","ad":"Hızlı","en":"Hasted","tur":"iyi","yigilma":"sure","aciklama":"Hareket süresi yarıya iner.","d":{}},
+  {"id":"gorunmez","ad":"Görünmez","en":"Invisible","tur":"iyi","yigilma":"sure","aciklama":"Düşmanlar göremez. Saldırınca biter; o saldırı sürpriz vuruştur.","d":{}},
+  {"id":"kalkan","ad":"Kalkan","en":"Shield","tur":"iyi","yigilma":"yuksek","aciklama":"Can yerine önce bu azalır. Yeni kalkan toplanmaz: büyük olan kalır. Süre belirtilmemişse {a} tur.","d":{"a":8}},
+  {"id":"lanetli","ad":"Lanetli","en":"Cursed","tur":"kotu","yigilma":"sure","aciklama":"İyileşemez; ışık ve gölge hasarını %{a} fazla alır.","d":{"a":20}},
+  {"id":"susma","ad":"Susma","en":"Silenced","tur":"kotu","yigilma":"sure","aciklama":"Beceri, tomar ve değnek kullanamaz.","d":{}},
+  {"id":"ucma","ad":"Uçma","en":"Levitating","tur":"iyi","yigilma":"sure","aciklama":"Zemin etkilerini, tuzakları, uçurumu geçer.","d":{}},
+  {"id":"guclu","ad":"Güçlü","en":"Empowered","tur":"iyi","yigilma":"sure","aciklama":"Verdiği hasar %{a} fazla.","d":{"a":25}}
+]

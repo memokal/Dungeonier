@@ -1,0 +1,22 @@
+[
+  {"id":"kat5","ad":"İlk İnişler","en":"First Descents","kosul":"5. kata ulaş","acar":"sinif:golge"},
+  {"id":"boss2","ad":"Bataklık ya da Mezar","en":"Mire or Grave","kosul":"2. bölgenin bossunu yen","acar":"sinif:olucagiran"},
+  {"id":"boss3","ad":"Demirin Sonu","en":"End of Iron","kosul":"3. bölgenin bossunu yen","acar":"sinif:runkar"},
+  {"id":"kat8","ad":"Yarı Yol","en":"Halfway","kosul":"8. kata ulaş","acar":"koken:ork"},
+  {"id":"degnek","ad":"Değnek Dostu","en":"Wand Friend","kosul":"Bir koşuda 3 farklı değnek kullan","acar":"koken:cin"},
+  {"id":"kript","ad":"Mezarla Barış","en":"Peace with the Grave","kosul":"Kript bölgesini bitir","acar":"koken:yari_olu"},
+  {"id":"zafer","ad":"Zafer","en":"Victory","kosul":"Boşluğun Efendisini yen","acar":"muhur:1"},
+  {"id":"tepkime10","ad":"Kimyager","en":"Chemist","kosul":"Bir koşuda 10 farklı tepkimeyi de tetikle","acar":"yadigar:element_pusulasi"},
+  {"id":"ucurum5","ad":"Yerçekimi","en":"Gravity","kosul":"Bir koşuda 10 canavarı uçuruma ya da lava it","acar":"yadigar:koc_boynuzu"},
+  {"id":"hasarsiz","ad":"Dokunulmaz","en":"Untouchable","kosul":"Bir bossu hasar almadan yen","acar":"yadigar:kirik_tac"},
+  {"id":"cagri6","ad":"Ordu","en":"Army","kosul":"Aynı anda 6 çağrın olsun","acar":"yadigar:coban_kavali"},
+  {"id":"lanet4","ad":"Lanetli Moda","en":"Cursed Fashion","kosul":"Aynı anda 4 lanetli eşya tak","acar":"yadigar:lanet_kitabi"},
+  {"id":"sifasiz","ad":"Çileci","en":"Ascetic","kosul":"Şifa İksiri içmeden kazan","acar":"gorunum:altin_cerceve"},
+  {"id":"hizli","ad":"Koşar Adım","en":"On the Run","kosul":"45 dakikadan kısa sürede kazan","acar":"gorunum:ruzgar_izi"},
+  {"id":"altisinif","ad":"Her Yol","en":"Every Path","kosul":"6 sınıfla kazan","acar":"gorunum:tac"},
+  {"id":"bestiary","ad":"Âlim","en":"Scholar","kosul":"Bütün canavarları deftere ekle","acar":"gorunum:kitap"},
+  {"id":"eslesiz10","ad":"Koleksiyoncu","en":"Collector","kosul":"10 farklı eşsiz eşya bul","acar":"gorunum:sandik"},
+  {"id":"muhur5","ad":"Mühür Kıran","en":"Sealbreaker","kosul":"5. mührü geç","acar":"gorunum:kizil_isim"},
+  {"id":"muhur10","ad":"Son Mühür","en":"The Final Seal","kosul":"10. mührü geç","acar":"gorunum:bosluk_isim"},
+  {"id":"gunluk7","ad":"Düzenli","en":"Regular","kosul":"7 günlük koşu tamamla","acar":"gorunum:takvim"}
+]

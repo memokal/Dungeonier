@@ -1,0 +1,2152 @@
+{
+ "aciklama": "Gemini'ye üretilecek bütün görseller. İstek metinleri İngilizcedir. {A} kalıbı parcalar[].tarif ile dolar. GEMINI-ISTEKLER.md bu dosyadan üretilir.",
+ "stil": "Style: vivid high-contrast fantasy pixel art for a mobile dungeon crawler, chunky clearly visible square pixels as if drawn on a 64 by 64 grid, bold dark outline one pixel thick, 3 to 4 step cel shading with hue-shifted shadows (cool shadows, warm highlights), rich saturated local colors, strong readable silhouette with one exaggerated signature shape, clear separation of light, middle and dark areas, about 16 colors per sprite with one bright accent color on the focal point, materials readable at a glance (metal has sharp highlights, cloth has soft folds, wood has grain), small asymmetrical story details such as patches, scratches and trinkets, light from the upper left. No blur, no gradients, no anti-aliasing, no text, no border, no logo.",
+ "zemin": "Place it on a completely flat, uniform, pure magenta #FF00FF background with no shadow, no glow and no floor.",
+ "zeminApi": "Isolated on a transparent background, zero white outline, zero outer glow, zero drop shadow.",
+ "kalip": {
+  "tek": "One single full-body game character sprite: {A}. Three-quarter view seen slightly from above, facing right, standing upright, feet at the bottom, whole body inside the frame filling about 85% of its height.",
+  "durus": "A pose sheet of one and the same game character, exactly 6 full-body sprites in a grid of 3 columns and 2 rows with wide equal empty gaps, nothing crossing cell borders: {A}. Identical design, colors, size and foot height in all six, three-quarter view seen slightly from above, always facing right. Top row: (1) standing idle, (2) walking with the front leg forward, (3) walking with the back leg forward. Bottom row: (4) winding up a heavy attack, leaning back, (5) striking, lunging forward to the right, (6) hit and flinching backwards. For creatures without legs use the matching phases of their own movement such as wings up and wings down, stretching and contracting.",
+  "parca": "A cut-out animation parts sheet for one outfit of a game hero, exactly 6 separate pieces in a grid of 3 columns and 2 rows with wide equal empty gaps, nothing touching. Outfit: {A}. Three-quarter view, everything facing right. Top row: (1) the torso with shoulders and hips, flat cut at the neck, no arms, no legs, no head; (2) the near arm alone, perfectly straight and vertical, hanging down, sleeve and gloved closed fist; (3) the far arm alone, same pose, slightly darker. Bottom row: (4) the near leg alone, perfectly straight and vertical, boot pointing right; (5) the far leg alone, same pose, slightly darker; (6) the lower hem, skirt or belt flap that hangs over the thighs. Arms and legs have even thickness so they can be bent at the middle. No head, no helmet, no skin, no face, no weapon, no body assembled.",
+  "portre": "Character portrait for a class selection screen, {A}. Finer pixel grid, about 160 by 208 pixels. Vertical 3:4 composition.",
+  "izgara": "A sheet of exactly {N} separate game icons in a 3 by 3 grid with wide equal empty gaps, each icon centered in its own cell, same scale, nothing touching or crossing cell borders, unused cells left empty. In reading order: {A}.",
+  "dolu": "Seamless tileable texture filling the whole square frame: {A}. Seen straight from above for floors and liquids, straight from the front for walls. Even lighting, medium-low contrast so that characters stand out on top, no single eye-catching object, edges continue on the opposite side.",
+  "ikon": "{A}. Fills the whole square frame.",
+  "sahne": "Vertical 9:16 background scene for a mobile game: {A}. Finer pixel grid, about 270 by 480 pixels. Dramatic light, deep layers of foreground, middle and background. The top quarter and the bottom third stay calm and dark for title and buttons. No characters, no text."
+ },
+ "ekNot": {
+  "baslik": "Headgear only, worn by nobody: no head, no face, no neck, no mannequin. Three-quarter view facing right, all the same size, opening at the bottom.",
+  "kafa": "Each is only a head with the neck cut off flat, bare without any hat or helmet, face in three-quarter view facing right, chunky proportions, same head size.",
+  "sirt": "Each piece hangs from the shoulders, attached at its top, flowing to the left because the wearer faces right.",
+  "silah": "Every weapon lies diagonally: handle at the lower left, tip at the upper right.",
+  "simge": "Each icon is one bold symbol with a strong color for its element: fire orange, ice cyan, lightning blue-white, poison green, blood red, shadow violet, holy gold, earth ochre, steel grey.",
+  "durum": "Extremely simple bold symbols, readable at 24 pixels, two or three colors each.",
+  "nesne": "Objects are seen in the same three-quarter view from slightly above.",
+  "sus": "Objects are seen in the same three-quarter view from slightly above.",
+  "boss": "Huge, imposing and menacing.",
+  "doku": "Texture detail matches a grid of 256 by 256 pixels covering 4 by 4 floor tiles."
+ },
+ "parcalar": [
+  "govde",
+  "onKol",
+  "arkaKol",
+  "onBacak",
+  "arkaBacak",
+  "etek"
+ ],
+ "duruslar": [
+  "dur",
+  "adim1",
+  "adim2",
+  "hazirlik",
+  "vurus",
+  "vurulma"
+ ],
+ "olcek": {
+  "aciklama": "Karenin ne kadarını dolduracağı (yükseklik). Fare deve ile aynı boyda görünmesin diye.",
+  "canavar": 0.88,
+  "cagri": 0.8,
+  "kisi": 0.84,
+  "boss": 0.98,
+  "portre": 0.99,
+  "nesne": 0.9,
+  "sus": 0.88,
+  "fare": 0.5,
+  "goblin": 0.7,
+  "goblin_okcu": 0.72,
+  "sis_yarasa": 0.6,
+  "balcik": 0.55,
+  "mahzen_haydut": 0.98,
+  "zehir_kurbaga": 0.55,
+  "orumcek": 0.6,
+  "suluk": 0.65,
+  "iskelet_e": 0.86,
+  "iskelet_okcu": 0.86,
+  "mezar_bekcisi": 0.98,
+  "cuce_muhafiz": 0.74,
+  "cuce_tufekci": 0.74,
+  "demirci": 0.74,
+  "bombaci": 0.78,
+  "kor_koopegi": 0.68,
+  "otomat": 0.8,
+  "buz_kurdu": 0.72,
+  "yeti": 0.98,
+  "kristal": 0.96,
+  "kor_seytan": 0.62,
+  "lav_yengeci": 0.62,
+  "patlayan_kafa": 0.6,
+  "goz": 0.72,
+  "bosluk_suru": 0.5,
+  "ezici": 0.98,
+  "iblis_savasci": 0.98,
+  "mimik": 0.62,
+  "hirsiz": 0.76,
+  "kurt": 0.68,
+  "iskelet": 0.68,
+  "golem": 0.96,
+  "hayalet": 0.55,
+  "kumarbaz": 0.68,
+  "kayip_hayvan": 0.5,
+  "yarali_kasif": 0.62,
+  "unutulmus_usta": 0.66,
+  "ag_zemin": 0.6,
+  "cukur_tuzak": 0.45,
+  "cimen": 0.6,
+  "diken": 0.5,
+  "moloz": 0.5,
+  "kapi": 1,
+  "acik_kapi": 1,
+  "kilitli_kapi": 1
+ },
+ "koddan": {
+  "zemin": "Bölgenin zemin dokusu",
+  "duvar": "Bölgenin duvar dokusu",
+  "kirik_duvar": "Duvar dokusu ve koda çizilen çatlak, aradan sızan ışık",
+  "alev": "Alev parçacıkları ve ışık",
+  "ucurum": "Kenardan aşağı kararan boşluk, derinde yavaş kayan sis",
+  "zehirli_gaz": "bulut biçimi, zehir rengi",
+  "duman": "bulut biçimi, duman rengi",
+  "buhar": "bulut biçimi, su rengi"
+ },
+ "istekler": [
+  {
+   "dosya": "kafa-01",
+   "tur": "kafa",
+   "kip": "izgara",
+   "boy": [28,28],
+   "parcalar": [
+    {"id":"cengaver","tarif":"head of a young warrior, short brown hair, strong jaw, small scar on the cheek"},
+    {"id":"golge","tarif":"head of a rogue with a dark teal cloth mask over mouth and nose, black hair tied back, sharp eyes"},
+    {"id":"avci","tarif":"head of a ranger with messy auburn hair, freckles and a light stubble"},
+    {"id":"elementci","tarif":"head of a young mage with wild white hair and glowing orange eyes"},
+    {"id":"olucagiran","tarif":"pale gaunt head of a necromancer, long black hair, dark circles around the eyes"},
+    {"id":"runkar","tarif":"bald dwarf-like head with a braided copper beard and a blue rune on the forehead"}
+   ]
+  },
+  {
+   "dosya": "sirt-01",
+   "tur": "sirt",
+   "kip": "izgara",
+   "boy": [40,40],
+   "parcalar": [
+    {"id":"cengaver","tarif":"short torn red war cape, seen from the side"},
+    {"id":"golge","tarif":"long ragged dark teal cape, seen from the side"},
+    {"id":"avci","tarif":"moss green cloak with rolled hood, seen from the side"},
+    {"id":"elementci","tarif":"two floating saffron cloth ribbons with singed ends, seen from the side"},
+    {"id":"olucagiran","tarif":"tattered plum half cape with small bones on the hem, seen from the side"},
+    {"id":"runkar","tarif":"leather back harness holding a big carved rune stone, seen from the side"}
+   ]
+  },
+  {
+   "dosya": "beden-hafif_1",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hafif_1","tarif":"patched brown and beige cloth jacket, cloth trousers, worn shoes"}
+   ]
+  },
+  {
+   "dosya": "beden-hafif_2",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hafif_2","tarif":"brown leather armor with belts, leather boots"}
+   ]
+  },
+  {
+   "dosya": "beden-hafif_3",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hafif_3","tarif":"dark teal shadow leather with many small straps, soft black boots"}
+   ]
+  },
+  {
+   "dosya": "beden-hafif_4",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hafif_4","tarif":"flowing pale mint wind vest with loose sleeves, light sandals"}
+   ]
+  },
+  {
+   "dosya": "beden-hafif_5",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hafif_5","tarif":"red dragonhide armor with scale texture, clawed red boots"}
+   ]
+  },
+  {
+   "dosya": "beden-orta_1",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"orta_1","tarif":"thick quilted beige gambeson, padded trousers"}
+   ]
+  },
+  {
+   "dosya": "beden-orta_2",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"orta_2","tarif":"chainmail shirt over dark cloth, iron-toed boots"}
+   ]
+  },
+  {
+   "dosya": "beden-orta_3",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"orta_3","tarif":"bronze scale armor, bronze greaves"}
+   ]
+  },
+  {
+   "dosya": "beden-orta_4",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"orta_4","tarif":"black lamellar armor laced with red cords, splinted greaves"}
+   ]
+  },
+  {
+   "dosya": "beden-orta_5",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"orta_5","tarif":"dark steel armor with glowing cyan runes"}
+   ]
+  },
+  {
+   "dosya": "beden-agir_1",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"agir_1","tarif":"old dented grey plate armor with rust spots"}
+   ]
+  },
+  {
+   "dosya": "beden-agir_2",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"agir_2","tarif":"plain iron plate armor"}
+   ]
+  },
+  {
+   "dosya": "beden-agir_3",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"agir_3","tarif":"polished steel knight armor with gold trim"}
+   ]
+  },
+  {
+   "dosya": "beden-agir_4",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"agir_4","tarif":"massive dark plate armor shaped like fortress walls"}
+   ]
+  },
+  {
+   "dosya": "beden-agir_5",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"agir_5","tarif":"colossal titan armor of dark stone and glowing orange cracks"}
+   ]
+  },
+  {
+   "dosya": "beden-cuppe_1",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuppe_1","tarif":"simple grey apprentice robe with a rope belt"}
+   ]
+  },
+  {
+   "dosya": "beden-cuppe_2",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuppe_2","tarif":"blue robe with white embroidery"}
+   ]
+  },
+  {
+   "dosya": "beden-cuppe_3",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuppe_3","tarif":"purple wizard robe with gold hem"}
+   ]
+  },
+  {
+   "dosya": "beden-cuppe_4",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuppe_4","tarif":"night blue robe scattered with tiny stars"}
+   ]
+  },
+  {
+   "dosya": "beden-cuppe_5",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuppe_5","tarif":"black robe with violet starry void lining"}
+   ]
+  },
+  {
+   "dosya": "beden-devin_yuregi",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"devin_yuregi","tarif":"huge red-brown plate armor with a glowing beating heart in the chest"}
+   ]
+  },
+  {
+   "dosya": "beden-yansitan",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"yansitan","tarif":"mirror-polished silver plate armor"}
+   ]
+  },
+  {
+   "dosya": "beden-ruzgar_pelerini",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"ruzgar_pelerini","tarif":"green light armor with cloth strips blowing in wind"}
+   ]
+  },
+  {
+   "dosya": "beden-sis_ortusu",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"sis_ortusu","tarif":"grey wrapped cloth armor fading into mist at the edges"}
+   ]
+  },
+  {
+   "dosya": "beden-yildiz_ortusu",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"yildiz_ortusu","tarif":"dark blue robe woven from glowing constellations"}
+   ]
+  },
+  {
+   "dosya": "beden-kul_cuppesi",
+   "tur": "beden",
+   "kip": "parca",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kul_cuppesi","tarif":"charred ashen robe with a smoldering orange hem"}
+   ]
+  },
+  {
+   "dosya": "baslik-01",
+   "tur": "baslik",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {
+     "id": "hbaslik_1",
+     "tarif": "simple cloth cap",
+     "gorunus": "ust"
+    },
+    {
+     "id": "hbaslik_2",
+     "tarif": "leather skullcap with ear flaps",
+     "gorunus": "ust"
+    },
+    {
+     "id": "hbaslik_3",
+     "tarif": "deep dark teal hood",
+     "gorunus": "ust"
+    },
+    {
+     "id": "hbaslik_4",
+     "tarif": "thin headband with two feathers",
+     "gorunus": "tac"
+    },
+    {
+     "id": "hbaslik_5",
+     "tarif": "dragonhide hood with two small horns",
+     "gorunus": "ust"
+    },
+    {
+     "id": "migfer_1",
+     "tarif": "padded arming cap",
+     "gorunus": "ust"
+    },
+    {
+     "id": "migfer_2",
+     "tarif": "chainmail coif with an iron rim",
+     "gorunus": "ust"
+    },
+    {
+     "id": "migfer_3",
+     "tarif": "bronze cap helmet with a nose guard",
+     "gorunus": "ust"
+    },
+    {
+     "id": "migfer_4",
+     "tarif": "pointed lamellar helmet with a red tassel",
+     "gorunus": "ust"
+    }
+   ]
+  },
+  {
+   "dosya": "baslik-02",
+   "tur": "baslik",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {
+     "id": "migfer_5",
+     "tarif": "dark steel half helm with a cyan rune",
+     "gorunus": "ust"
+    },
+    {
+     "id": "kask_1",
+     "tarif": "closed old bucket helmet with a slit",
+     "gorunus": "tam"
+    },
+    {
+     "id": "kask_2",
+     "tarif": "closed iron helmet with breathing holes",
+     "gorunus": "tam"
+    },
+    {
+     "id": "kask_3",
+     "tarif": "closed knight helmet with a gold crest and a red plume",
+     "gorunus": "tam"
+    },
+    {
+     "id": "kask_4",
+     "tarif": "closed helmet shaped like a castle tower",
+     "gorunus": "tam"
+    },
+    {
+     "id": "kask_5",
+     "tarif": "closed titan helmet with burning orange eyes",
+     "gorunus": "tam"
+    },
+    {
+     "id": "sapka_1",
+     "tarif": "small grey cloth hood",
+     "gorunus": "ust"
+    },
+    {
+     "id": "sapka_2",
+     "tarif": "soft blue beret with a silver pin",
+     "gorunus": "ust"
+    },
+    {
+     "id": "sapka_3",
+     "tarif": "tall pointed purple wizard hat with a gold band",
+     "gorunus": "ust"
+    }
+   ]
+  },
+  {
+   "dosya": "baslik-03",
+   "tur": "baslik",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {
+     "id": "sapka_4",
+     "tarif": "wide night blue hat with a crescent moon",
+     "gorunus": "ust"
+    },
+    {
+     "id": "sapka_5",
+     "tarif": "black hood with an empty void inside and two violet lights",
+     "gorunus": "tam"
+    },
+    {
+     "id": "tepegoz",
+     "tarif": "closed heavy iron helmet with one single big round red glass eye in the middle",
+     "gorunus": "tam"
+    },
+    {
+     "id": "ayna_yuz",
+     "tarif": "smooth faceless mirror helmet",
+     "gorunus": "tam"
+    },
+    {
+     "id": "sahin_kapusonu",
+     "tarif": "green hood with hawk feathers on both sides and a small golden beak on the brow",
+     "gorunus": "ust"
+    },
+    {
+     "id": "sis_pecesi",
+     "tarif": "grey misty hood with a face veil",
+     "gorunus": "ust"
+    },
+    {
+     "id": "yildiz_taci",
+     "tarif": "floating thin crown of stars",
+     "gorunus": "tac"
+    },
+    {
+     "id": "kor_kukuleta",
+     "tarif": "charred cowl with glowing ember edges",
+     "gorunus": "ust"
+    }
+   ]
+  },
+  {
+   "dosya": "canavar-fare",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"fare","tarif":"oversized mangy brown cellar rat, arched back, long pink tail, yellow teeth, torn ear"}
+   ]
+  },
+  {
+   "dosya": "canavar-goblin",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"goblin","tarif":"small wiry green goblin with big ears, rusty short knife, ragged brown loincloth, mischievous grin"}
+   ]
+  },
+  {
+   "dosya": "canavar-goblin_okcu",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"goblin_okcu","tarif":"small green goblin with a leather cap and a crude short bow drawn, quiver of crooked arrows"}
+   ]
+  },
+  {
+   "dosya": "canavar-sis_yarasa",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"sis_yarasa","tarif":"dusty purple-grey bat with wide torn wings spread, large ears, tiny fangs"}
+   ]
+  },
+  {
+   "dosya": "canavar-balcik",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"balcik","tarif":"glossy translucent green slime blob with half-dissolved bones and a coin floating inside, two simple dark eyes"}
+   ]
+  },
+  {
+   "dosya": "canavar-mahzen_haydut",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"mahzen_haydut","tarif":"huge fat bald brute, bare belly, mustard cloth trousers, scarred face, raising a wooden club with nails"}
+   ]
+  },
+  {
+   "dosya": "canavar-sazan_adam",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"sazan_adam","tarif":"hunched fish-man with grey-green scales, bulging eyes, gill frills, holding a barbed fishing spear"}
+   ]
+  },
+  {
+   "dosya": "canavar-zehir_kurbaga",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"zehir_kurbaga","tarif":"fat toad the size of a dog, warty purple and lime skin, swollen glowing yellow throat sac"}
+   ]
+  },
+  {
+   "dosya": "canavar-orumcek",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"orumcek","tarif":"hairy black spider with a pale skull-like mark, eight long legs, strands of web between the front legs"}
+   ]
+  },
+  {
+   "dosya": "canavar-suluk",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"suluk","tarif":"giant glistening dark red leech rearing up, round mouth with rings of teeth"}
+   ]
+  },
+  {
+   "dosya": "canavar-mantar_adam",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"mantar_adam","tarif":"walking mushroom creature with a large spotted red cap, stubby pale body, cloud of spores around the feet"}
+   ]
+  },
+  {
+   "dosya": "canavar-batak_cadisi",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"batak_cadisi","tarif":"crooked bog witch with long mossy hair, green skin, robe of reeds, gnarled stick with a hanging frog skull"}
+   ]
+  },
+  {
+   "dosya": "canavar-iskelet_e",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"iskelet_e","tarif":"walking human skeleton with a chipped sword and a broken round shield, glowing blue eye sockets"}
+   ]
+  },
+  {
+   "dosya": "canavar-iskelet_okcu",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"iskelet_okcu","tarif":"human skeleton with a ragged hood and a long bone bow, glowing blue eye sockets"}
+   ]
+  },
+  {
+   "dosya": "canavar-hortlak",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hortlak","tarif":"hunched grey ghoul with long arms and dirty claws, torn burial wrappings, wide jaw"}
+   ]
+  },
+  {
+   "dosya": "canavar-golge_ruh",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"golge_ruh","tarif":"floating wraith of dark indigo cloth with no legs, empty hood with two pale lights, long thin hands"}
+   ]
+  },
+  {
+   "dosya": "canavar-kript_rahibi",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kript_rahibi","tarif":"undead priest in faded violet vestments and a tall cracked mitre, holding a smoking censer on a chain"}
+   ]
+  },
+  {
+   "dosya": "canavar-mezar_bekcisi",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"mezar_bekcisi","tarif":"massive stone-armored tomb guardian, cracked slab shield like a gravestone, heavy stone sword, moss in the cracks"}
+   ]
+  },
+  {
+   "dosya": "canavar-cuce_muhafiz",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuce_muhafiz","tarif":"stout dwarf guard fully clad in brass plate, tower shield, short axe, black braided beard"}
+   ]
+  },
+  {
+   "dosya": "canavar-cuce_tufekci",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"cuce_tufekci","tarif":"dwarf gunner with goggles and a leather coat, long brass-barreled musket, powder horn"}
+   ]
+  },
+  {
+   "dosya": "canavar-kor_koopegi",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kor_koopegi","tarif":"lean hound made of black cinder with glowing orange cracks, burning mane"}
+   ]
+  },
+  {
+   "dosya": "canavar-otomat",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"otomat","tarif":"round brass clockwork automaton with a single glowing lens, piston arms, steam vents"}
+   ]
+  },
+  {
+   "dosya": "canavar-demirci",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"demirci","tarif":"dwarf rune smith with a glowing hammer, blue runes on a leather apron, singed red beard"}
+   ]
+  },
+  {
+   "dosya": "canavar-bombaci",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"bombaci","tarif":"crazed dwarf with wild eyebrows, bandolier of round bombs, one lit bomb held overhead"}
+   ]
+  },
+  {
+   "dosya": "canavar-buz_kurdu",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"buz_kurdu","tarif":"white-blue wolf with icicle fur along the spine, bared teeth, frosty breath"}
+   ]
+  },
+  {
+   "dosya": "canavar-yeti",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"yeti","tarif":"towering shaggy white yeti with blue skin on face and hands, small horns, raised fists"}
+   ]
+  },
+  {
+   "dosya": "canavar-buz_buyucusu",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"buz_buyucusu","tarif":"frost mage in a pale blue fur-lined robe, crystal crown, hands holding a floating ice shard"}
+   ]
+  },
+  {
+   "dosya": "canavar-kristal",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kristal","tarif":"golem built of large faceted turquoise crystals, small core light in the chest"}
+   ]
+  },
+  {
+   "dosya": "canavar-buz_hayaleti",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"buz_hayaleti","tarif":"drifting spirit of frost shaped like a long thin woman of snow, hollow eyes, trailing ice mist"}
+   ]
+  },
+  {
+   "dosya": "canavar-gol_yilani",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"gol_yilani","tarif":"thick dark blue lake serpent coiled and rearing, fin crest, pale belly"}
+   ]
+  },
+  {
+   "dosya": "canavar-kor_seytan",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kor_seytan","tarif":"small red imp with short horns, bat wings, thin tail, holding a ball of fire"}
+   ]
+  },
+  {
+   "dosya": "canavar-lav_yengeci",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"lav_yengeci","tarif":"wide crab with a black basalt shell, glowing lava seams, one oversized claw"}
+   ]
+  },
+  {
+   "dosya": "canavar-ates_ruhu",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"ates_ruhu","tarif":"living fire elemental, swirling flame torso with a dark ember core and two bright eyes"}
+   ]
+  },
+  {
+   "dosya": "canavar-iblis_savasci",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"iblis_savasci","tarif":"muscular dark red demon warrior with curved horns, black iron pauldrons, serrated greatsword"}
+   ]
+  },
+  {
+   "dosya": "canavar-kul_buyucu",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kul_buyucu","tarif":"ash caller in a charred grey robe, face hidden by an iron half mask, swirling embers around the hands"}
+   ]
+  },
+  {
+   "dosya": "canavar-patlayan_kafa",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"patlayan_kafa","tarif":"floating bloated eyeball creature, cracked glowing skin about to burst, small ragged tentacles"}
+   ]
+  },
+  {
+   "dosya": "canavar-bosluk_sovalye",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"bosluk_sovalye","tarif":"tall knight in jagged black armor with violet light leaking from the joints, curved void blade"}
+   ]
+  },
+  {
+   "dosya": "canavar-goz",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"goz","tarif":"large floating eye with a stone eyelid ring, violet iris, short dangling nerves"}
+   ]
+  },
+  {
+   "dosya": "canavar-yansima",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"yansima","tarif":"featureless humanoid of dark mirror glass, edges shimmering with violet and cyan reflections"}
+   ]
+  },
+  {
+   "dosya": "canavar-bosluk_suru",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"bosluk_suru","tarif":"small four-legged creature of black smoke with a single white fang row, violet sparks"}
+   ]
+  },
+  {
+   "dosya": "canavar-kahin",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kahin","tarif":"faceless oracle in a long black veil, three floating violet orbs over open palms"}
+   ]
+  },
+  {
+   "dosya": "canavar-ezici",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"ezici","tarif":"hulking void beast with one enormous stone fist, small head, violet cracks across a dark body"}
+   ]
+  },
+  {
+   "dosya": "canavar-mimik",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"mimik","tarif":"wooden treasure chest monster with an open toothy lid, long purple tongue, gold coins inside"}
+   ]
+  },
+  {
+   "dosya": "canavar-hirsiz",
+   "tur": "canavar",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hirsiz","tarif":"sneaky hooded thief with a bulging loot sack over the shoulder, striped scarf over the mouth, mid-tiptoe"}
+   ]
+  },
+  {
+   "dosya": "boss-balyoz",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"balyoz","tarif":"gigantic ogre king of the cellar, crown made of a barrel hoop, wine-stained royal cloak, enormous two-handed maul made from a wine barrel"}
+   ]
+  },
+  {
+   "dosya": "boss-anac",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"anac","tarif":"enormous swollen swamp mother creature, toad and human hybrid, mossy hair with lily pads, clusters of glowing eggs on the back"}
+   ]
+  },
+  {
+   "dosya": "boss-kral_iskelet",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"kral_iskelet","tarif":"giant skeleton king risen from a throne, corroded golden crown, torn purple mantle, huge ancient greatsword, blue fire in the ribs"}
+   ]
+  },
+  {
+   "dosya": "boss-ocak_ustasi",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"ocak_ustasi","tarif":"colossal dwarven furnace construct, iron body with a burning furnace mouth in the chest, one hammer arm and one tongs arm, chimney shoulders"}
+   ]
+  },
+  {
+   "dosya": "boss-ayaz_ejder",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"ayaz_ejder","tarif":"long wingless ice dragon with pale blue scales, antler-like icicle horns, white mane, glowing cyan throat"}
+   ]
+  },
+  {
+   "dosya": "boss-kor_lordu",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"kor_lordu","tarif":"towering lord of embers, black obsidian armor with rivers of lava, crown of flame, burning whip and stone gauntlet"}
+   ]
+  },
+  {
+   "dosya": "boss-bosluk_efendisi",
+   "tur": "boss",
+   "kip": "durus",
+   "boy": [96,96],
+   "parcalar": [
+    {"id":"bosluk_efendisi","tarif":"majestic void sovereign, tall figure of starry darkness, floating broken crown shards, four thin arms, violet and gold eclipse behind the head"}
+   ]
+  },
+  {
+   "dosya": "cagri-kurt",
+   "tur": "cagri",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kurt","tarif":"loyal grey wolf with a green ranger scarf, alert stance"}
+   ]
+  },
+  {
+   "dosya": "cagri-iskelet",
+   "tur": "cagri",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"iskelet","tarif":"small skeleton servant with a plum headband and a bone club, glowing violet eye sockets"}
+   ]
+  },
+  {
+   "dosya": "cagri-golem",
+   "tur": "cagri",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"golem","tarif":"bulky golem assembled from many bones and skulls, violet light inside the chest"}
+   ]
+  },
+  {
+   "dosya": "cagri-kukla",
+   "tur": "cagri",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kukla","tarif":"crude straw training dummy decoy wearing a teal hood, painted face, one wooden leg"}
+   ]
+  },
+  {
+   "dosya": "cagri-hayalet_kilic",
+   "tur": "cagri",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hayalet_kilic","tarif":"floating translucent cyan ghostly longsword with a faint trailing mist"}
+   ]
+  },
+  {
+   "dosya": "cagri-hayalet",
+   "tur": "cagri",
+   "kip": "durus",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"hayalet","tarif":"small round friendly-looking pale ghost with a lantern glow inside"}
+   ]
+  },
+  {
+   "dosya": "kisi-tuccar",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"tuccar","tarif":"cheerful travelling merchant with a gigantic backpack full of pans, scrolls and lanterns, wide hat"}
+   ]
+  },
+  {
+   "dosya": "kisi-yarali_kasif",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"yarali_kasif","tarif":"wounded explorer sitting against a rock, bandaged leg, torn map in the hand"}
+   ]
+  },
+  {
+   "dosya": "kisi-kumarbaz",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kumarbaz","tarif":"grinning gnome gambler with a patched velvet coat, juggling three dice"}
+   ]
+  },
+  {
+   "dosya": "kisi-demirci_hayaleti",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"demirci_hayaleti","tarif":"translucent blue ghost of a blacksmith with a big hammer and apron"}
+   ]
+  },
+  {
+   "dosya": "kisi-unutulmus_usta",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"unutulmus_usta","tarif":"ancient master with a very long white beard sitting cross-legged, worn robe, closed eyes"}
+   ]
+  },
+  {
+   "dosya": "kisi-kara_tuccar",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kara_tuccar","tarif":"dark trader in a long black coat lined with hanging trinkets, face in shadow, one gold tooth glinting"}
+   ]
+  },
+  {
+   "dosya": "kisi-kayip_hayvan",
+   "tur": "kisi",
+   "kip": "tek",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kayip_hayvan","tarif":"small scruffy lost dog with a red collar, one floppy ear"}
+   ]
+  },
+  {
+   "dosya": "silah-01",
+   "tur": "silah",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"kilic_1","tarif":"rusty chipped short sword"},
+    {"id":"kilic_2","tarif":"clean steel longsword"},
+    {"id":"kilic_3","tarif":"curved ottoman yatagan with bone grip"},
+    {"id":"kilic_4","tarif":"knight's sword with gold crossguard"},
+    {"id":"kilic_5","tarif":"sword with red dragon scales along the blade"},
+    {"id":"balta_1","tarif":"simple woodcutter axe"},
+    {"id":"balta_2","tarif":"bearded battle axe"},
+    {"id":"balta_3","tarif":"double-bladed axe"},
+    {"id":"balta_4","tarif":"black executioner axe with crescent blade"}
+   ]
+  },
+  {
+   "dosya": "silah-02",
+   "tur": "silah",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"balta_5","tarif":"enormous titan axe with glowing orange runes"},
+    {"id":"topuz_1","tarif":"knotted wooden club"},
+    {"id":"topuz_2","tarif":"iron mace with round studded head"},
+    {"id":"topuz_3","tarif":"flanged steel mace"},
+    {"id":"topuz_4","tarif":"heavy square war hammer"},
+    {"id":"topuz_5","tarif":"hammer with a mountain-rock head and blue crystal veins"},
+    {"id":"hancer_1","tarif":"kitchen knife"},
+    {"id":"hancer_2","tarif":"plain steel dagger"},
+    {"id":"hancer_3","tarif":"wide ornate curved dagger"}
+   ]
+  },
+  {
+   "dosya": "silah-03",
+   "tur": "silah",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"hancer_4","tarif":"thin black stiletto with a feather tassel"},
+    {"id":"hancer_5","tarif":"dagger made of a dark fang with moon-white edge"},
+    {"id":"mizrak_1","tarif":"sharpened wooden stick"},
+    {"id":"mizrak_2","tarif":"iron-tipped spear"},
+    {"id":"mizrak_3","tarif":"long partisan with side wings"},
+    {"id":"mizrak_4","tarif":"tasseled steel pike"},
+    {"id":"mizrak_5","tarif":"sky-blue lance with spiral blade"},
+    {"id":"yay_1","tarif":"simple hunting bow"},
+    {"id":"yay_2","tarif":"short recurved bow"}
+   ]
+  },
+  {
+   "dosya": "silah-04",
+   "tur": "silah",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"yay_3","tarif":"tall yew longbow"},
+    {"id":"yay_4","tarif":"composite horn bow with gold tips"},
+    {"id":"yay_5","tarif":"white bow with wing-shaped limbs"},
+    {"id":"asa_1","tarif":"apprentice wooden staff with a knob"},
+    {"id":"asa_2","tarif":"staff with a glowing ember in an iron cage"},
+    {"id":"asa_3","tarif":"staff with a forked top and a blue spark"},
+    {"id":"asa_4","tarif":"ancient twisted root staff with green gem"},
+    {"id":"asa_5","tarif":"dark staff with a floating golden star"},
+    {"id":"pence_1","tarif":"leather hand wraps with studs"}
+   ]
+  },
+  {
+   "dosya": "silah-05",
+   "tur": "silah",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"pence_2","tarif":"iron claw gauntlet with three blades"},
+    {"id":"pence_3","tarif":"orange striped tiger claw glove"},
+    {"id":"pence_4","tarif":"slim silver claws with wind engravings"},
+    {"id":"pence_5","tarif":"gauntlet with red dragon talons"},
+    {"id":"kizil_soz","tarif":"crimson sword with a blood groove and black hilt"},
+    {"id":"buz_kiran","tarif":"mace with a jagged ice block head"},
+    {"id":"kor_baltasi","tarif":"axe shaped like an open burning maw"},
+    {"id":"firtina_mizragi","tarif":"spear with a crackling lightning tip"},
+    {"id":"yilan_disi","tarif":"dagger with a green coiled snake hilt"}
+   ]
+  },
+  {
+   "dosya": "silah-06",
+   "tur": "silah",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"gece_yarisi","tarif":"midnight blue dagger with tiny stars in the blade"},
+    {"id":"ay_yayi","tarif":"silver crescent moon bow"},
+    {"id":"fisildayan","tarif":"black bow with carved whispering faces"},
+    {"id":"ruh_asasi","tarif":"shepherd crook of bone with violet soul flame"},
+    {"id":"prizma","tarif":"staff with a floating three-colored prism"},
+    {"id":"bin_yumruk","tarif":"golden fist wraps with many small knuckles"},
+    {"id":"kan_pencesi","tarif":"furry werewolf hand gauntlet with dark claws"}
+   ]
+  },
+  {
+   "dosya": "giysi-01",
+   "tur": "giysi",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"hafif_1","tarif":"patched cloth jacket"},
+    {"id":"hafif_2","tarif":"brown leather armor"},
+    {"id":"hafif_3","tarif":"dark teal shadow leather armor"},
+    {"id":"hafif_4","tarif":"flowing pale wind vest"},
+    {"id":"hafif_5","tarif":"red dragonhide armor"},
+    {"id":"orta_1","tarif":"thick quilted gambeson"},
+    {"id":"orta_2","tarif":"chainmail shirt"},
+    {"id":"orta_3","tarif":"bronze scale armor"},
+    {"id":"orta_4","tarif":"lamellar armor with red cords"}
+   ]
+  },
+  {
+   "dosya": "giysi-02",
+   "tur": "giysi",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"orta_5","tarif":"dark armor with glowing cyan runes"},
+    {"id":"agir_1","tarif":"old dented plate cuirass"},
+    {"id":"agir_2","tarif":"iron plate cuirass"},
+    {"id":"agir_3","tarif":"polished knight cuirass with gold trim"},
+    {"id":"agir_4","tarif":"massive fortress-like cuirass"},
+    {"id":"agir_5","tarif":"titan cuirass with orange glowing core"},
+    {"id":"cuppe_1","tarif":"simple grey apprentice robe"},
+    {"id":"cuppe_2","tarif":"blue embroidered robe"},
+    {"id":"cuppe_3","tarif":"purple wizard robe with gold hem"}
+   ]
+  },
+  {
+   "dosya": "giysi-03",
+   "tur": "giysi",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"cuppe_4","tarif":"night blue robe with stars"},
+    {"id":"cuppe_5","tarif":"black robe with violet void lining"},
+    {"id":"kalkan_1","tarif":"cracked round wooden shield"},
+    {"id":"kalkan_2","tarif":"iron-rimmed round shield"},
+    {"id":"kalkan_3","tarif":"steel kite shield"},
+    {"id":"kalkan_4","tarif":"tall tower shield"},
+    {"id":"kalkan_5","tarif":"dragon-faced shield"},
+    {"id":"ikinci_hancer_1","tarif":"short parrying knife with a worn grip"},
+    {"id":"ikinci_hancer_2","tarif":"steel parrying dagger with side guards"}
+   ]
+  },
+  {
+   "dosya": "giysi-04",
+   "tur": "giysi",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"ikinci_hancer_3","tarif":"serrated offhand dagger"},
+    {"id":"ikinci_hancer_4","tarif":"forked sword-breaker dagger"},
+    {"id":"ikinci_hancer_5","tarif":"obsidian parrying dagger with red edge"},
+    {"id":"sadak_1","tarif":"plain leather quiver with arrows"},
+    {"id":"sadak_2","tarif":"stitched quiver with white-feathered arrows"},
+    {"id":"sadak_3","tarif":"studded quiver with steel arrows"},
+    {"id":"sadak_4","tarif":"green embroidered quiver with gold caps"},
+    {"id":"sadak_5","tarif":"silver quiver with glowing blue arrows"},
+    {"id":"kure_1","tarif":"cloudy glass orb"}
+   ]
+  },
+  {
+   "dosya": "giysi-05",
+   "tur": "giysi",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"kure_2","tarif":"blue crystal orb on a brass ring"},
+    {"id":"kure_3","tarif":"orb with swirling purple mist"},
+    {"id":"kure_4","tarif":"orb with a tiny storm inside"},
+    {"id":"kure_5","tarif":"orb containing a small galaxy"},
+    {"id":"mesale","tarif":"burning wooden torch"},
+    {"id":"ruh_feneri","tarif":"iron lantern with violet soul flame"},
+    {"id":"can_kadehi","tarif":"silver chalice filled with red liquid"},
+    {"id":"tilsimli_eldiven","tarif":"leather belt with loops of small round bombs"},
+    {"id":"devin_yuregi","tarif":"heavy cuirass with a big red beating heart in the chest"}
+   ]
+  },
+  {
+   "dosya": "giysi-06",
+   "tur": "giysi",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"yansitan","tarif":"mirror-polished plate cuirass"},
+    {"id":"ruzgar_pelerini","tarif":"green cloak blowing in wind"},
+    {"id":"sis_ortusu","tarif":"grey shroud fading into mist"},
+    {"id":"yildiz_ortusu","tarif":"robe woven from glowing constellations"},
+    {"id":"kul_cuppesi","tarif":"ashen robe with smoldering hem"},
+    {"id":"kale_kapisi","tarif":"shield shaped like a castle gate"},
+    {"id":"kemik_sadak","tarif":"quiver made of ribs with bone arrows"},
+    {"id":"bosluk_kuresi","tarif":"black orb with a violet event horizon ring"}
+   ]
+  },
+  {
+   "dosya": "taki-01",
+   "tur": "taki",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"kudret","tarif":"thick gold ring with a red square stone"},
+    {"id":"cevik_y","tarif":"slim silver ring with a green leaf stone"},
+    {"id":"akil","tarif":"ring with a deep blue round gem"},
+    {"id":"isabet_y","tarif":"ring with an eye-shaped yellow gem"},
+    {"id":"ofke_y","tarif":"iron ring with a glowing ember"},
+    {"id":"ayaz_y","tarif":"ring carved from ice"},
+    {"id":"firtina_y","tarif":"copper ring with a lightning-shaped gem"},
+    {"id":"engerek","tarif":"ring shaped as a green viper"},
+    {"id":"gece","tarif":"black ring with a tiny crescent moon"}
+   ]
+  },
+  {
+   "dosya": "taki-02",
+   "tur": "taki",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"coban","tarif":"wooden ring with a small wolf head"},
+    {"id":"tas_y","tarif":"rough carved stone ring"},
+    {"id":"servet","tarif":"ring made of a bent gold coin"},
+    {"id":"kalp","tarif":"heart-shaped grey stone pendant with red veins"},
+    {"id":"oz_tasi","tarif":"floating blue essence stone in a silver claw pendant"},
+    {"id":"ruzgar_tuyu","tarif":"white feather pendant with silver cap"},
+    {"id":"carpma_tasi","tarif":"cracked round orange stone pendant"},
+    {"id":"tuzakci_t","tarif":"bronze seal shaped like a bear trap"},
+    {"id":"son_nefes","tarif":"small glass vial with a glowing breath"}
+   ]
+  },
+  {
+   "dosya": "taki-03",
+   "tur": "taki",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"gunes","tarif":"golden sun amulet"},
+    {"id":"kan_tasi","tarif":"dark red drop-shaped bloodstone pendant"},
+    {"id":"rune_t","tarif":"broken slate shard with a cyan rune"},
+    {"id":"kara_goz","tarif":"black eye amulet with red pupil"},
+    {"id":"ikiz_yilan","tarif":"ring of two intertwined gold and green snakes"},
+    {"id":"suru_yuzugu","tarif":"ring with three small paw marks"},
+    {"id":"gelgit","tarif":"ring with a tiny blue wave"},
+    {"id":"kum_saati","tarif":"cracked hourglass with sand floating out"},
+    {"id":"kara_mum","tarif":"black candle with a purple flame"}
+   ]
+  },
+  {
+   "dosya": "taki-04",
+   "tur": "taki",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"cift_yurek","tarif":"two joined hearts, one red and one gold"},
+    {"id":"tuzakci_eli","tarif":"mechanical brass hand trinket"}
+   ]
+  },
+  {
+   "dosya": "tuketim-01",
+   "tur": "tuketim",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"sifa","tarif":"round flask of bright red potion with a cork"},
+    {"id":"oz_iksiri","tarif":"tall flask of glowing blue potion"},
+    {"id":"hiz_iksiri","tarif":"slim flask of fizzing yellow potion"},
+    {"id":"guc_iksiri","tarif":"square flask of dark orange potion"},
+    {"id":"gorunmezlik","tarif":"nearly clear flask with a faint shimmer"},
+    {"id":"ucus","tarif":"flask of pale sky potion floating with a feather inside"},
+    {"id":"arinma_i","tarif":"flask of milky white potion with a green leaf"},
+    {"id":"ates_i","tarif":"flask with living flame inside"},
+    {"id":"buz_i","tarif":"frosted flask of icy cyan liquid"}
+   ]
+  },
+  {
+   "dosya": "tuketim-02",
+   "tur": "tuketim",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"gaz_i","tarif":"flask leaking green vapour"},
+    {"id":"isinlanma","tarif":"parchment scroll with a violet spiral"},
+    {"id":"harita","tarif":"half-open scroll showing a dungeon map"},
+    {"id":"korku_t","tarif":"scroll with a screaming face"},
+    {"id":"kalkan_t","tarif":"scroll with a blue shield mark"},
+    {"id":"efsun_t","tarif":"scroll with a glowing gold star rune"},
+    {"id":"arindirma","tarif":"white scroll with a sun drop"},
+    {"id":"cagirma","tarif":"scroll with a paw and bone circle"},
+    {"id":"zaman","tarif":"scroll with an hourglass mark"}
+   ]
+  },
+  {
+   "dosya": "tuketim-03",
+   "tur": "tuketim",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"ofke_t","tarif":"red scroll with a fist mark"},
+    {"id":"geri_sar","tarif":"scroll with two circling arrows"},
+    {"id":"firlatma_bicagi","tarif":"set of three throwing knives"},
+    {"id":"bomba","tarif":"round black bomb with lit fuse"},
+    {"id":"yag_sisesi","tarif":"clay flask dripping dark oil"},
+    {"id":"su_kuresi","tarif":"glass globe full of water"},
+    {"id":"ag","tarif":"folded rope net with weights"},
+    {"id":"duman_topu","tarif":"grey wrapped smoke ball"},
+    {"id":"kutsal_su","tarif":"ornate vial of glowing pale gold water"}
+   ]
+  },
+  {
+   "dosya": "tuketim-04",
+   "tur": "tuketim",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"mancinik","tarif":"purple stone with shockwave rings"},
+    {"id":"d_alev","tarif":"red wand with a flame tip"},
+    {"id":"d_don","tarif":"white wand with an ice crystal tip"},
+    {"id":"d_simsek","tarif":"copper wand with a spark tip"},
+    {"id":"d_itme","tarif":"pale wand with swirling air"},
+    {"id":"d_kok","tarif":"living wood wand with a vine"},
+    {"id":"d_curume","tarif":"rotten wand with a purple fungus"},
+    {"id":"d_emme","tarif":"bone wand with a red gem"},
+    {"id":"d_isik","tarif":"golden wand with a small sun"}
+   ]
+  },
+  {
+   "dosya": "tuketim-05",
+   "tur": "tuketim",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"d_sarj","tarif":"jar of glowing electric essence"},
+    {"id":"zehirli_bicak","tarif":"throwing knife coated in green poison"},
+    {"id":"gumus_bicak","tarif":"shining silver throwing knife"},
+    {"id":"don_bombasi","tarif":"round blue ice bomb"},
+    {"id":"yangin_bombasi","tarif":"round red bomb wrapped in burning cloth"},
+    {"id":"ors_tasi","tarif":"small glowing stone shaped like an anvil"},
+    {"id":"talim_kitabi","tarif":"thick red book with a sword on the cover"},
+    {"id":"bilgelik_tasi","tarif":"smooth turquoise stone with a carved eye"},
+    {"id":"nitelik_iksiri","tarif":"ornate golden flask with three colored drops"}
+   ]
+  },
+  {
+   "dosya": "tuketim-06",
+   "tur": "tuketim",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"azik","tarif":"bread, cheese and an apple in cloth"},
+    {"id":"demir_anahtar","tarif":"big old iron key"},
+    {"id":"altin","tarif":"small pile of gold coins"}
+   ]
+  },
+  {
+   "dosya": "yadigar-01",
+   "tur": "yadigar",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"kor_kalp","tarif":"burning coal heart"},
+    {"id":"donuk_goz","tarif":"frozen eyeball in an ice cube"},
+    {"id":"firtina_sisesi","tarif":"bottle with a tiny thunderstorm"},
+    {"id":"engerek_kesesi","tarif":"green venom gland pouch"},
+    {"id":"kasap_onlugu","tarif":"blood-stained butcher apron with a cleaver"},
+    {"id":"gunes_diski","tarif":"engraved golden sun disc"},
+    {"id":"karanlik_ayna","tarif":"dark hand mirror with smoky glass"},
+    {"id":"lanet_kitabi","tarif":"black book with a chained purple eye"},
+    {"id":"savas_davulu","tarif":"red war drum with crossed sticks"}
+   ]
+  },
+  {
+   "dosya": "yadigar-02",
+   "tur": "yadigar",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"cellat_sikkesi","tarif":"coin with an axe engraving"},
+    {"id":"hayalet_pelerin","tarif":"translucent ghost cloak"},
+    {"id":"sahin_tuyu","tarif":"brown and gold hawk plume"},
+    {"id":"coban_kavali","tarif":"carved wooden flute"},
+    {"id":"kale_tasi","tarif":"wedge keystone with a castle mark"},
+    {"id":"koc_boynuzu","tarif":"bronze ram head with curled horns"},
+    {"id":"usta_cantasi","tarif":"leather tool satchel full of tools"},
+    {"id":"buyuk_firtina","tarif":"stone with a carved great wave"},
+    {"id":"yel_degirmeni","tarif":"colorful pinwheel"}
+   ]
+  },
+  {
+   "dosya": "yadigar-03",
+   "tur": "yadigar",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"kirik_tac","tarif":"broken golden crown"},
+    {"id":"kan_kupasi","tarif":"skull cup filled with blood"},
+    {"id":"run_ocagi","tarif":"small forge with cyan rune fire"},
+    {"id":"oz_pinari","tarif":"miniature spring with glowing blue water"},
+    {"id":"toprak_ana","tarif":"clay mother figurine with sprouting leaves"},
+    {"id":"element_pusulasi","tarif":"brass compass with fire, ice and lightning marks"}
+   ]
+  },
+  {
+   "dosya": "simge-01",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"kalkan_darbesi","tarif":"shield slamming forward with impact lines"},
+    {"id":"demir_durus","tarif":"planted iron boots behind a shield"},
+    {"id":"karsilik","tarif":"shield with a sword striking back"},
+    {"id":"sarsilmaz","tarif":"boulder with a shield mark"},
+    {"id":"yasayan_kale","tarif":"castle tower with arms"},
+    {"id":"savurus","tarif":"spinning axe ring"},
+    {"id":"agir_el","tarif":"huge clenched stone fist"},
+    {"id":"hucum","tarif":"charging horned helmet"},
+    {"id":"ivme","tarif":"three speeding arrows gaining size"}
+   ]
+  },
+  {
+   "dosya": "simge-02",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"deprem","tarif":"cracked ground with a fist"},
+    {"id":"kan_akitan","tarif":"blade with three red cuts"},
+    {"id":"aci_esigi","tarif":"cracked heart held by stitches"},
+    {"id":"savas_narasi","tarif":"roaring open mouth with sound waves"},
+    {"id":"kan_susuzlugu","tarif":"fangs over a blood drop"},
+    {"id":"olumsuz_ofke","tarif":"burning red skull"},
+    {"id":"golge_adimi","tarif":"footprint turning into shadow"},
+    {"id":"zayif_nokta","tarif":"cracked target on an armor plate"},
+    {"id":"gozden_kaybol","tarif":"fading hooded figure"}
+   ]
+  },
+  {
+   "dosya": "simge-03",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"cellat","tarif":"falling executioner axe"},
+    {"id":"olum_dansi","tarif":"two crossed daggers with a crescent trail"},
+    {"id":"zehirli_agiz","tarif":"dagger dripping green poison"},
+    {"id":"toksin_bilgisi","tarif":"green vial with a skull"},
+    {"id":"zehir_bulutu","tarif":"green poison cloud"},
+    {"id":"curume","tarif":"decaying hand"},
+    {"id":"salgin","tarif":"skull spreading green spores"},
+    {"id":"tuzak_kur","tarif":"open bear trap"},
+    {"id":"el_cabuklugu","tarif":"hand flicking knives"}
+   ]
+  },
+  {
+   "dosya": "simge-04",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"duman_perdesi","tarif":"grey smoke curtain with eyes"},
+    {"id":"sabotaj","tarif":"broken gear with a spark"},
+    {"id":"kukla_ustasi","tarif":"hand with puppet strings"},
+    {"id":"delici_ok","tarif":"arrow piercing two rings"},
+    {"id":"sabit_durus","tarif":"steady eye over a drawn arrow"},
+    {"id":"bacak_atisi","tarif":"arrow in a boot"},
+    {"id":"av_isareti","tarif":"red paw mark in a target"},
+    {"id":"ok_yagmuru","tarif":"many arrows falling"},
+    {"id":"yoldas_cagir","tarif":"howling wolf head"}
+   ]
+  },
+  {
+   "dosya": "simge-05",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"suru_bagi","tarif":"two wolf heads joined"},
+    {"id":"saldir","tarif":"lunging wolf jaws"},
+    {"id":"vahsi_bag","tarif":"paw and hand touching"},
+    {"id":"alfa","tarif":"crowned wolf head"},
+    {"id":"geri_sicrayis","tarif":"boot leaping backwards"},
+    {"id":"hafif_adim","tarif":"feather under a foot"},
+    {"id":"firtina_hizi","tarif":"running legs with wind"},
+    {"id":"vur_kac","tarif":"arrow and a curved escape trail"},
+    {"id":"ruzgarin_cocugu","tarif":"figure made of wind"}
+   ]
+  },
+  {
+   "dosya": "simge-06",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"ates_topu","tarif":"blazing fireball"},
+    {"id":"kor_yurek","tarif":"heart of ember"},
+    {"id":"alev_duvari","tarif":"wall of flames"},
+    {"id":"tutusma","tarif":"exploding spark"},
+    {"id":"meteor","tarif":"falling burning meteor"},
+    {"id":"buz_oku","tarif":"sharp ice bolt"},
+    {"id":"ayaz","tarif":"big snowflake"},
+    {"id":"buz_zirhi","tarif":"chest armor of ice"},
+    {"id":"kirilgan_buz","tarif":"shattering ice crystal"}
+   ]
+  },
+  {
+   "dosya": "simge-07",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"mutlak_sifir","tarif":"frozen planet of ice"},
+    {"id":"zincir_yildirim","tarif":"branching lightning"},
+    {"id":"statik","tarif":"hand with static sparks"},
+    {"id":"simsek_adimi","tarif":"footprint of lightning"},
+    {"id":"asiri_yuk","tarif":"overloaded glowing orb with sparks"},
+    {"id":"firtina_kalbi","tarif":"heart inside a thundercloud"},
+    {"id":"iskelet_kaldir","tarif":"skeleton hand rising from the ground"},
+    {"id":"saglam_kemik","tarif":"two crossed thick bones"},
+    {"id":"kemik_golem","tarif":"bone golem head"}
+   ]
+  },
+  {
+   "dosya": "simge-08",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"olum_emri","tarif":"pointing skeletal finger"},
+    {"id":"ordunun_efendisi","tarif":"crowned skull with banners"},
+    {"id":"kemik_mizrak","tarif":"flying bone spear"},
+    {"id":"kemik_zirh","tarif":"ribcage armor"},
+    {"id":"kemik_hapis","tarif":"cage of ribs"},
+    {"id":"kiymik","tarif":"sharp bone splinters"},
+    {"id":"ceset_patlat","tarif":"bursting skull"},
+    {"id":"can_emme","tarif":"red stream flowing into a hand"},
+    {"id":"kara_bilgi","tarif":"dark book with violet light"}
+   ]
+  },
+  {
+   "dosya": "simge-09",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"zayiflatma","tarif":"broken sword with purple smoke"},
+    {"id":"aci_paylasimi","tarif":"two linked thorned hearts"},
+    {"id":"ecel","tarif":"scythe over an hourglass"},
+    {"id":"element_damgasi","tarif":"brand iron with three colored tips"},
+    {"id":"cift_kazi","tarif":"two overlapping runes"},
+    {"id":"run_patlamasi","tarif":"exploding cyan rune"},
+    {"id":"keskin_run","tarif":"rune on a blade edge"},
+    {"id":"uclu_damga","tarif":"triangle of fire, ice and lightning"},
+    {"id":"patlama_runu","tarif":"round glowing red rune"}
+   ]
+  },
+  {
+   "dosya": "simge-10",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"toprak_bagi","tarif":"feet rooted in stone"},
+    {"id":"tas_duvar","tarif":"stone wall block"},
+    {"id":"zincir_run","tarif":"runes linked by chain"},
+    {"id":"kadim_cember","tarif":"ancient magic circle"},
+    {"id":"isik_darbesi","tarif":"hammer of golden light"},
+    {"id":"inanc","tarif":"hand holding a small sun"},
+    {"id":"kutsal_kalkan","tarif":"golden glowing shield"},
+    {"id":"sifa_isigi","tarif":"green and gold healing light"},
+    {"id":"safak","tarif":"sunrise rays"}
+   ]
+  },
+  {
+   "dosya": "simge-11",
+   "tur": "simge",
+   "kip": "izgara",
+   "boy": [48,48],
+   "parcalar": [
+    {"id":"dayanikli","tarif":"strong red heart"},
+    {"id":"derin_oz","tarif":"deep blue essence drop"},
+    {"id":"genis_ciger","tarif":"pair of lungs with air swirl"},
+    {"id":"nisanci","tarif":"sharp focused eye"},
+    {"id":"direncli","tarif":"body outline with colored barrier"},
+    {"id":"obur","tarif":"meat on a bone"},
+    {"id":"simyaci","tarif":"bubbling alchemy flask"},
+    {"id":"degnek_ustasi","tarif":"three crossed wands"}
+   ]
+  },
+  {
+   "dosya": "durum-01",
+   "tur": "durum",
+   "kip": "izgara",
+   "boy": [24,24],
+   "parcalar": [
+    {"id":"yanma","tarif":"flame"},
+    {"id":"islak","tarif":"water drops"},
+    {"id":"usume","tarif":"snowflake"},
+    {"id":"donmus","tarif":"ice cube"},
+    {"id":"carpilma","tarif":"lightning bolt"},
+    {"id":"zehir","tarif":"green skull drop"},
+    {"id":"kanama","tarif":"blood drop"},
+    {"id":"sersem","tarif":"circling stars"},
+    {"id":"kok","tarif":"root knot"}
+   ]
+  },
+  {
+   "dosya": "durum-02",
+   "tur": "durum",
+   "kip": "izgara",
+   "boy": [24,24],
+   "parcalar": [
+    {"id":"korluk","tarif":"crossed-out eye"},
+    {"id":"zayif","tarif":"broken sword"},
+    {"id":"zirh_kirigi","tarif":"cracked shield"},
+    {"id":"korku","tarif":"screaming ghost face"},
+    {"id":"yavas","tarif":"snail"},
+    {"id":"hizli","tarif":"winged boot"},
+    {"id":"gorunmez","tarif":"dashed outline figure"},
+    {"id":"kalkan","tarif":"solid blue shield"},
+    {"id":"lanetli","tarif":"purple cursed eye"}
+   ]
+  },
+  {
+   "dosya": "durum-03",
+   "tur": "durum",
+   "kip": "izgara",
+   "boy": [24,24],
+   "parcalar": [
+    {"id":"susma","tarif":"sealed lips"},
+    {"id":"ucma","tarif":"small wing"},
+    {"id":"guclu","tarif":"raised fist with glow"}
+   ]
+  },
+  {
+   "dosya": "nesne-01",
+   "tur": "nesne",
+   "kip": "izgara",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"kapi","tarif":"closed heavy wooden door with iron bands, seen from the front"},
+    {"id":"acik_kapi","tarif":"open wooden door frame, seen from the front"},
+    {"id":"kilitli_kapi","tarif":"iron door with a big lock, seen from the front"},
+    {"id":"merdiven","tarif":"stone staircase going down into darkness, seen from above at an angle"},
+    {"id":"sutun","tarif":"thick round stone pillar"},
+    {"id":"fici","tarif":"wooden powder barrel with a red flame mark"},
+    {"id":"diken","tarif":"cluster of iron floor spikes"},
+    {"id":"ag_zemin","tarif":"large spider web flat on the ground"},
+    {"id":"kemik_duvar","tarif":"barrier of upright ribs and bones"}
+   ]
+  },
+  {
+   "dosya": "nesne-02",
+   "tur": "nesne",
+   "kip": "izgara",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"tas_duvar","tarif":"rough magic stone block with cyan rune"},
+    {"id":"cukur_tuzak","tarif":"round pressure plate trap on the ground"},
+    {"id":"cimen","tarif":"clump of tall wild grass"},
+    {"id":"sandik","tarif":"closed wooden treasure chest with brass"},
+    {"id":"acik_sandik","tarif":"open empty wooden treasure chest"},
+    {"id":"mesale_duvar","tarif":"wall torch holder with no flame"},
+    {"id":"sunak","tarif":"dark stone blood altar with bowl"},
+    {"id":"cesme","tarif":"stone healing fountain with glowing water"},
+    {"id":"kazan","tarif":"black iron cauldron on legs with green brew"}
+   ]
+  },
+  {
+   "dosya": "nesne-03",
+   "tur": "nesne",
+   "kip": "izgara",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"ors","tarif":"blacksmith anvil on a stump"},
+    {"id":"kamp_atesi","tarif":"campfire logs with stones, no flame"},
+    {"id":"mezar","tarif":"old cracked gravestone slab"},
+    {"id":"kitaplik","tarif":"wooden bookshelf full of old books"},
+    {"id":"silah_rafi","tarif":"wooden weapon rack with swords"},
+    {"id":"kafes","tarif":"iron prison cage"},
+    {"id":"yadigar_kaidesi","tarif":"carved pedestal with a faint light"},
+    {"id":"tezgah","tarif":"merchant rug with small goods on display"},
+    {"id":"moloz","tarif":"pile of broken stones"}
+   ]
+  },
+  {
+   "dosya": "sus-01",
+   "tur": "sus",
+   "kip": "izgara",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"mahzen_1","tarif":"stack of wine barrels"},
+    {"id":"mahzen_2","tarif":"broken crate with straw"},
+    {"id":"mahzen_3","tarif":"shelf with dusty bottles"},
+    {"id":"bataklik_1","tarif":"glowing swamp mushrooms"},
+    {"id":"bataklik_2","tarif":"dead twisted tree stump with moss"},
+    {"id":"bataklik_3","tarif":"cluster of reeds and lily pads"},
+    {"id":"kript_1","tarif":"open stone coffin"},
+    {"id":"kript_2","tarif":"pile of skulls with candles"},
+    {"id":"kript_3","tarif":"broken angel statue"}
+   ]
+  },
+  {
+   "dosya": "sus-02",
+   "tur": "sus",
+   "kip": "izgara",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"dokumhane_1","tarif":"small glowing forge furnace"},
+    {"id":"dokumhane_2","tarif":"heap of gears and pipes"},
+    {"id":"dokumhane_3","tarif":"crate of metal ingots"},
+    {"id":"buz_1","tarif":"tall cluster of blue ice crystals"},
+    {"id":"buz_2","tarif":"frozen skeleton in an ice block"},
+    {"id":"buz_3","tarif":"snow-covered rock"},
+    {"id":"kor_1","tarif":"cracked basalt rock with lava glow"},
+    {"id":"kor_2","tarif":"chained demon skull"},
+    {"id":"kor_3","tarif":"smoking ash vent"}
+   ]
+  },
+  {
+   "dosya": "sus-03",
+   "tur": "sus",
+   "kip": "izgara",
+   "boy": [64,64],
+   "parcalar": [
+    {"id":"bosluk_1","tarif":"floating violet crystal shards"},
+    {"id":"bosluk_2","tarif":"broken pillar with starry inside"},
+    {"id":"bosluk_3","tarif":"twisted black tentacle root"}
+   ]
+  },
+  {
+   "dosya": "doku-mahzen_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"mahzen_zemin","tarif":"worn warm brown-grey cellar flagstones with straw bits and small cracks"}
+   ]
+  },
+  {
+   "dosya": "doku-mahzen_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"mahzen_duvar","tarif":"old brown brick and fieldstone masonry"}
+   ]
+  },
+  {
+   "dosya": "doku-bataklik_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"bataklik_zemin","tarif":"wet mossy green-brown mud stones with small puddles and roots"}
+   ]
+  },
+  {
+   "dosya": "doku-bataklik_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"bataklik_duvar","tarif":"slimy stone overgrown with moss and vines"}
+   ]
+  },
+  {
+   "dosya": "doku-kript_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"kript_zemin","tarif":"cold violet-grey tomb slabs with faint carvings and dust"}
+   ]
+  },
+  {
+   "dosya": "doku-kript_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"kript_duvar","tarif":"dark violet-grey carved crypt stone blocks with small skull reliefs"}
+   ]
+  },
+  {
+   "dosya": "doku-dokumhane_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"dokumhane_zemin","tarif":"dark iron plates with rivets and soot, thin orange glowing seams"}
+   ]
+  },
+  {
+   "dosya": "doku-dokumhane_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"dokumhane_duvar","tarif":"heavy riveted iron panels and brick with copper pipes"}
+   ]
+  },
+  {
+   "dosya": "doku-buz_zemin_doku",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"buz_zemin_doku","tarif":"packed snow and pale blue frosted stone"}
+   ]
+  },
+  {
+   "dosya": "doku-buz_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"buz_duvar","tarif":"jagged blue ice blocks with frozen cracks"}
+   ]
+  },
+  {
+   "dosya": "doku-kor_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"kor_zemin","tarif":"black cracked basalt with faint red heat"}
+   ]
+  },
+  {
+   "dosya": "doku-kor_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"kor_duvar","tarif":"dark volcanic rock with glowing ember veins"}
+   ]
+  },
+  {
+   "dosya": "doku-bosluk_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"bosluk_zemin","tarif":"black polished stone slabs with tiny violet star specks"}
+   ]
+  },
+  {
+   "dosya": "doku-bosluk_duvar",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"bosluk_duvar","tarif":"dark obsidian blocks with violet geometric lines"}
+   ]
+  },
+  {
+   "dosya": "doku-su",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"su","tarif":"shallow clear teal water with soft ripples"}
+   ]
+  },
+  {
+   "dosya": "doku-derin_su",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"derin_su","tarif":"deep dark blue water with slow waves"}
+   ]
+  },
+  {
+   "dosya": "doku-yag",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"yag","tarif":"black oily puddle surface with rainbow sheen"}
+   ]
+  },
+  {
+   "dosya": "doku-buz_zemin",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"buz_zemin","tarif":"smooth glassy pale ice with scratches"}
+   ]
+  },
+  {
+   "dosya": "doku-lav",
+   "tur": "doku",
+   "kip": "dolu",
+   "boy": [256,256],
+   "parcalar": [
+    {"id":"lav","tarif":"bright flowing lava with dark crust plates"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_mahzen",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_mahzen","tarif":"vaulted wine cellar hall, warm torches, barrels, an arch leading down into darkness"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_bataklik",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_bataklik","tarif":"flooded mossy cavern with glowing mushrooms, mist and hanging roots"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_kript",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_kript","tarif":"moonlit crypt hall with rows of tombs, candles and a giant broken statue"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_dokumhane",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_dokumhane","tarif":"gigantic dwarven foundry with rivers of molten metal, chains and gears"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_buz",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_buz","tarif":"immense frozen cave with blue crystals and a frozen waterfall"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_kor",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_kor","tarif":"volcanic abyss with lava falls and black bridges"}
+   ]
+  },
+  {
+   "dosya": "sahne-ana_bosluk",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"ana_bosluk","tarif":"floating black islands around a broken throne under a violet eclipse"}
+   ]
+  },
+  {
+   "dosya": "sahne-kamp",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"kamp","tarif":"cozy camp in a ruined chapel: campfire place in the middle, anvil on the left, cauldron on the right, merchant rug behind"}
+   ]
+  },
+  {
+   "dosya": "sahne-zafer",
+   "tur": "sahne",
+   "kip": "sahne",
+   "boy": [270,480],
+   "parcalar": [
+    {"id":"zafer","tarif":"sunrise seen from the dungeon exit, broken stone gate, green valley far below"}
+   ]
+  },
+  {
+   "dosya": "portre-p_cengaver",
+   "tur": "portre",
+   "kip": "tek",
+   "boy": [160,208],
+   "parcalar": [
+    {"id":"p_cengaver","tarif":"heroic three-quarter bust of a broad-shouldered young warrior, open-faced iron helmet with a short red plume, dented steel breastplate over dark red cloth, leather belt with pouches, heavy boots, determined look, resting a sword on the shoulder"}
+   ]
+  },
+  {
+   "dosya": "portre-p_golge",
+   "tur": "portre",
+   "kip": "tek",
+   "boy": [160,208],
+   "parcalar": [
+    {"id":"p_golge","tarif":"heroic three-quarter bust of a slim rogue in a deep teal hood and half mask, layered dark leather, two crossed belts, short tattered cape, light crouching stance, sharp eyes visible, dagger held near the mask"}
+   ]
+  },
+  {
+   "dosya": "portre-p_avci",
+   "tur": "portre",
+   "kip": "tek",
+   "boy": [160,208],
+   "parcalar": [
+    {"id":"p_avci","tarif":"heroic three-quarter bust of a ranger with a moss green cloak and rolled hood on the shoulders, messy auburn hair, leather bracers, fur collar, quiver strap across the chest, with a grey wolf beside"}
+   ]
+  },
+  {
+   "dosya": "portre-p_elementci",
+   "tur": "portre",
+   "kip": "tek",
+   "boy": [160,208],
+   "parcalar": [
+    {"id":"p_elementci","tarif":"heroic three-quarter bust of a young mage in a saffron orange robe with a high collar and ember-singed hem, wild white hair, small glowing rune embroidery, thin leather belt with vials, fire and frost swirling in the hands"}
+   ]
+  },
+  {
+   "dosya": "portre-p_olucagiran",
+   "tur": "portre",
+   "kip": "tek",
+   "boy": [160,208],
+   "parcalar": [
+    {"id":"p_olucagiran","tarif":"heroic three-quarter bust of a gaunt necromancer in a bone-grey and plum robe, skull shoulder piece, pale face with dark eyes under a pointed cowl, ribs motif on the belt, holding a glowing skull"}
+   ]
+  },
+  {
+   "dosya": "portre-p_runkar",
+   "tur": "portre",
+   "kip": "tek",
+   "boy": [160,208],
+   "parcalar": [
+    {"id":"p_runkar","tarif":"heroic three-quarter bust of a stocky bald runesmith with a braided copper beard, thick blue-grey apron over bare tattooed arms, carved glowing cyan rune lines on the forearms, metal knee plates, glowing runes on raised fists"}
+   ]
+  },
+  {
+   "dosya": "ikon-uygulama",
+   "tur": "ikon",
+   "kip": "dolu",
+   "boy": [512,512],
+   "parcalar": [
+    {"id":"uygulama","tarif":"app icon: a burning torch lighting a dark stone dungeon doorway with a single carved tally mark, bold simple shapes, readable at tiny size"}
+   ]
+  }
+ ]
+}

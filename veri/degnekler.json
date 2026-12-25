@@ -1,0 +1,10 @@
+[
+  {"id":"d_alev","ad":"Alev Değneği","en":"Wand of Flame","sarj":3,"menzil":6,"aciklama":"Konide 3 kareye Beceri Gücünün {a} katı ateş hasarı, 3 tur Yanma.","d":{"a":{"taban":1,"artis":0.12}},"etiket":["ates"],"ref":["yanma"]},
+  {"id":"d_don","ad":"Don Değneği","en":"Wand of Frost","sarj":3,"menzil":7,"aciklama":"Beceri Gücünün {a} katı buz hasarı ve 3 yığın Üşüme.","d":{"a":{"taban":1,"artis":0.12}},"etiket":["buz"],"ref":["usume"]},
+  {"id":"d_simsek","ad":"Şimşek Değneği","en":"Wand of Lightning","sarj":3,"menzil":7,"aciklama":"Çizgideki herkese Beceri Gücünün {a} katı yıldırım.","d":{"a":{"taban":1.1,"artis":0.12}},"etiket":["yildirim"],"ref":[]},
+  {"id":"d_itme","ad":"Rüzgâr Değneği","en":"Wand of Gusts","sarj":3,"menzil":6,"aciklama":"Hedefi 4 kare iter; Beceri Gücünün {a} katı fiziksel hasar.","d":{"a":{"taban":0.6,"artis":0.1}},"etiket":["itme"],"ref":[]},
+  {"id":"d_kok","ad":"Sarmaşık Değneği","en":"Wand of Vines","sarj":3,"menzil":6,"aciklama":"1 kare yarıçapı uzun çimene çevirir, düşmanları {a} tur Kök yapar.","d":{"a":{"taban":2,"artis":0.34}},"etiket":["zemin"],"ref":["kok","cimen"]},
+  {"id":"d_curume","ad":"Çürüme Değneği","en":"Wand of Corruption","sarj":2,"menzil":5,"aciklama":"Canı %{a} altında olan, boss olmayan düşman kat sonuna kadar yanında dövüşür.","d":{"a":{"taban":25,"artis":3}},"etiket":["cagri"],"ref":[]},
+  {"id":"d_emme","ad":"Emme Değneği","en":"Wand of Draining","sarj":2,"menzil":5,"aciklama":"Beceri Gücünün {a} katı gölge hasarı, yarısı kadar kalkan.","d":{"a":{"taban":1.2,"artis":0.12}},"etiket":["golge","kalkan"],"ref":["kalkan"]},
+  {"id":"d_isik","ad":"Güneş Değneği","en":"Wand of Sunlight","sarj":3,"menzil":7,"aciklama":"Beceri Gücünün {a} katı ışık hasarı, 2 tur Körlük; geçtiği yeri aydınlatır.","d":{"a":{"taban":1,"artis":0.12}},"etiket":["isik"],"ref":["korluk"]}
+]

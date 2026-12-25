@@ -1,0 +1,10 @@
+[
+  {"id":"yarali_kasif","ad":"Yaralı Kâşif","en":"Wounded Explorer","aciklama":"Şifa İksiri verirsen harita ve kendi nadir eşyasını bırakır; vermezsen 30 altın karşılığı yalnız harita."},
+  {"id":"kumarbaz","ad":"Kumarbaz Cin","en":"Gambling Gnome","aciklama":"50 altın: %50 nadir eşya, %35 parayı geri, %15 hiçbir şey. Olasılıklar ekranda yazar. En çok 3 kez."},
+  {"id":"demirci_hayaleti","ad":"Demirci Hayaleti","en":"Ghost Smith","aciklama":"İki eşyandan birini parçala: yükseltmesi ve efsunu ötekine geçer."},
+  {"id":"unutulmus_usta","ad":"Unutulmuş Usta","en":"Forgotten Master","aciklama":"Bir yeteneğinin bütün puanlarını geri verir ya da başka sınıftan 1. kademe bir beceri öğretir."},
+  {"id":"kara_tuccar","ad":"Kara Tüccar","en":"Dark Trader","aciklama":"Altın yerine canla satar: nadir eşya için en çok canının %8'i."},
+  {"id":"kayip_hayvan","ad":"Kayıp Köpek","en":"Lost Dog","aciklama":"Azık verirsen kat sonuna kadar eşlik eder; hayatta kalırsa bir sonraki kampta hediye getirir."},
+  {"id":"isyan","ad":"Goblin İsyanı","en":"Goblin Revolt","aciklama":"İki canavar grubu dövüşüyor: birine katıl ya da bekle; kazanan taraf zayıf kalır."},
+  {"id":"muhurlu_kapi","ad":"Mühürlü Kapı","en":"Sealed Door","aciklama":"Bir Örs Taşı ver: içeride 3 eşsiz eşyadan biri. Koşuda en çok 1."}
+]

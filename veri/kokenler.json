@@ -1,0 +1,8 @@
+[
+  {"id":"insan","ad":"İnsan","en":"Human","aciklama":"Başlangıçta dağıtılacak {a} nitelik puanı. Tüccar fiyatları %{b} ucuz.","d":{"a":2,"b":10},"acilis":"acik"},
+  {"id":"cuce","ad":"Cüce","en":"Dwarf","aciklama":"+{a} zırh, zehir direnci +%{b}, itilmez. En çok Nefes 1 az.","d":{"a":2,"b":30},"acilis":"acik"},
+  {"id":"elf","ad":"Elf","en":"Elf","aciklama":"En çok Nefes +{a}, kaçınma +{b}, görüş +1. En çok can %10 az.","d":{"a":1,"b":5},"acilis":"acik"},
+  {"id":"ork","ad":"Ork","en":"Orc","aciklama":"En çok can +%{a}; can %50 altındayken hasar +%{b}. En çok Öz 3 az.","d":{"a":10,"b":10},"acilis":"kat8"},
+  {"id":"cin","ad":"Cin","en":"Gnome","aciklama":"En çok Öz +{a}, değnek şarjı +1. KUV −2.","d":{"a":5},"acilis":"degnek"},
+  {"id":"yari_olu","ad":"Yarı Ölü","en":"Half-Dead","aciklama":"Zehir, Kanama ve Korku işlemez; ölümsüzler seni {a} kare geç fark eder. Şifa ve azık %{b} az iyileştirir.","d":{"a":3,"b":30},"acilis":"kript"}
+]

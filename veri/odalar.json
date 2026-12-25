@@ -1,0 +1,19 @@
+[
+  {"id":"giris","ad":"Giriş","en":"Entrance","tur":"zorunlu","enAzKat":1,"agirlik":0,"enCokKatBasi":1,"aciklama":"Oyuncu başlar; 7 kare içine canavar konmaz."},
+  {"id":"merdiven","ad":"Merdiven","en":"Stairs","tur":"zorunlu","enAzKat":1,"agirlik":0,"enCokKatBasi":1,"aciklama":"Girişe yol uzaklığı katın en uzun yolunun en az %60'ı."},
+  {"id":"savas","ad":"Savaş Odası","en":"Combat Room","tur":"dolgu","enAzKat":1,"agirlik":0,"enCokKatBasi":9,"aciklama":"Bütçeli canavar grubu; en az bir zemin öğesi."},
+  {"id":"hazine_secmeli","ad":"Seçmeli Mahzen","en":"Choice Vault","tur":"odul","enAzKat":2,"agirlik":14,"enCokKatBasi":1,"aciklama":"3-4 eşya camekânda; biri alınınca ötekiler kapanır. Kilitli kapı, anahtarı aynı katta."},
+  {"id":"silah_odasi","ad":"Silah Odası","en":"Armory","tur":"odul","enAzKat":3,"agirlik":8,"enCokKatBasi":1,"aciklama":"2 sıradan silah ve zırh, 1 lanetli eşya. Lanetli eşya kusurunu gösterir."},
+  {"id":"kazan","ad":"Kazan Odası","en":"Cauldron","tur":"odul","enAzKat":2,"agirlik":10,"enCokKatBasi":1,"aciklama":"Simya kazanı: 2 kullanım."},
+  {"id":"kutuphane","ad":"Kütüphane","en":"Library","tur":"odul","enAzKat":4,"agirlik":8,"enCokKatBasi":1,"aciklama":"3 tomardan 2'si ya da 1 Talim Kitabı."},
+  {"id":"sifa_cesmesi","ad":"Şifa Çeşmesi","en":"Healing Fountain","tur":"odul","enAzKat":2,"agirlik":8,"enCokKatBasi":1,"aciklama":"1 kullanım: canın %40'ı ya da 1 olumsuz durumu ve bir lanetli eşyanın kusurunu temizleme."},
+  {"id":"sunak","ad":"Kan Sunağı","en":"Blood Altar","tur":"risk","enAzKat":3,"agirlik":8,"enCokKatBasi":1,"aciklama":"En çok canının %10'unu kalıcı ver, 3 nadir eşyadan birini al. Koşuda en çok 2."},
+  {"id":"arena","ad":"Arena","en":"Arena","tur":"risk","enAzKat":4,"agirlik":8,"enCokKatBasi":1,"aciklama":"Girince kapılar kapanır, 2 dalga; ödül 1 nadir eşya ve 60 altın."},
+  {"id":"tuzak_koridoru","ad":"Tuzaklı Koridor","en":"Trapped Hall","tur":"risk","enAzKat":2,"agirlik":8,"enCokKatBasi":1,"aciklama":"Zemindeki izler tuzakları belli eder; sonunda sandık."},
+  {"id":"cukur_hazine","ad":"Uçurum Hazinesi","en":"Chasm Hoard","tur":"risk","enAzKat":5,"agirlik":6,"enCokKatBasi":1,"aciklama":"Sandık uçurumun ortasında; uçma, itme ya da ışınlanma gerekir. Olmadan da alınabilir: alt kata düşürür."},
+  {"id":"su_basmis","ad":"Su Basmış Oda","en":"Flooded Vault","tur":"risk","enAzKat":5,"agirlik":6,"enCokKatBasi":1,"aciklama":"Derin su altında sandık; su dondurularak ya da vana odasından boşaltılarak alınır."},
+  {"id":"hapishane","ad":"Hücre","en":"Prison Cell","tur":"karsilasma","enAzKat":3,"agirlik":7,"enCokKatBasi":1,"aciklama":"Mahkûmu kurtar: bir olay (olaylar listesi) başlar."},
+  {"id":"bahce","ad":"Gizli Bahçe","en":"Secret Garden","tur":"gizli","enAzKat":3,"agirlik":6,"enCokKatBasi":1,"aciklama":"Kırık duvarın ardında; 1 azık ve 1 iksir."},
+  {"id":"gezgin_tuccar","ad":"Gezgin Tüccar","en":"Wandering Merchant","tur":"karsilasma","enAzKat":3,"agirlik":7,"enCokKatBasi":1,"aciklama":"4 eşya satar."},
+  {"id":"soylu_ini","ad":"Soylu İni","en":"Elite Den","tur":"risk","enAzKat":3,"agirlik":0,"enCokKatBasi":1,"aciklama":"Kat 3'ten sonra her normal katta 1 soylu canavar ve muhafızları; ödül nadir eşya."}
+]
