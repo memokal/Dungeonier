@@ -16,9 +16,10 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
 
-html, body {
+html, body, #kok {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: radial-gradient(circle at 50% 25%, #121726 0%, #030408 80%);
   color: var(--text);
@@ -39,8 +40,6 @@ button { font-family: inherit; color: inherit; }
 #app {
   width: 100%;
   height: 100%;
-  max-width: 448px;
-  max-height: 920px;
   background: var(--bg);
   position: relative;
   overflow: hidden;
@@ -459,7 +458,9 @@ button { font-family: inherit; color: inherit; }
 .ana-kapak {
   position: absolute; inset: 0; z-index: 40;
   background: radial-gradient(circle at 50% 22%, #1f263b 0%, #060810 78%);
-  display: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 9px; padding: 20px 16px 14px; text-align: center;
+  display: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 9px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
   overflow-y: auto;
 }
 .ana-kapak.show { display: flex; }

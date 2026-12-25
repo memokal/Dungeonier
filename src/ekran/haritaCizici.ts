@@ -311,11 +311,15 @@ export class HaritaCizici {
       autoDensity: true,
     });
     konteyner.appendChild(this.app.canvas);
-    window.addEventListener('resize', () => {
+    const boyutGuncelle = () => {
       const nw = konteyner.clientWidth;
       const nh = konteyner.clientHeight;
       if (nw >= 200 && nh >= 200) this.app.renderer.resize(nw, nh);
-    });
+    };
+    window.addEventListener('resize', boyutGuncelle);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(boyutGuncelle).observe(konteyner);
+    }
 
     this.haleDoku = haleYap('#ffffff');
     this.golgeDoku = haleYap('#000000');

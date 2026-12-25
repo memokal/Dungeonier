@@ -1919,28 +1919,35 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', shiftBirak);
 
 // Başlat
-void cizici.kur(document.getElementById('harita-alan')!).then(() => {
-  sinifSecimCiz();
-  const kayit = kosuYukle();
-  const devamBtn = document.getElementById('ana-devam') as HTMLButtonElement;
-  if (kayit.durum && kayit.durum.sonuc === 'devam') {
-    durum = kayit.durum;
-    if (!durum.bolgeId) durum.bolgeId = 'mahzen';
-    if (!durum.bolgeRotasi) durum.bolgeRotasi = ['mahzen', 'bataklik', 'dokumhane', 'buz', 'bosluk'];
-    devamBtn.style.display = 'block';
-    devamBtn.textContent = `Devam Et · ${durum.oyuncu.ad} · Kat ${durum.kat} (${durum.oyuncu.can}/${durum.oyuncu.enCokCan})`;
-    devamBtn.onclick = () => {
-      cizici.durumEsitle(durum, []);
-      arayuzGuncelle();
-      void portreleriCiz();
-      document.getElementById('ana-ekran')!.classList.remove('show');
-    };
-  }
-  document.getElementById('ana-yeni')!.onclick = yeniOyunBaslat;
-  cizici.durumEsitle(durum, []);
-  arayuzGuncelle();
-  void portreleriCiz();
-});
+sinifSecimCiz();
+void cizici
+  .kur(document.getElementById('harita-alan')!)
+  .then(() => {
+    sinifSecimCiz();
+    const kayit = kosuYukle();
+    const devamBtn = document.getElementById('ana-devam') as HTMLButtonElement;
+    if (kayit.durum && kayit.durum.sonuc === 'devam') {
+      durum = kayit.durum;
+      if (!durum.bolgeId) durum.bolgeId = 'mahzen';
+      if (!durum.bolgeRotasi) durum.bolgeRotasi = ['mahzen', 'bataklik', 'dokumhane', 'buz', 'bosluk'];
+      devamBtn.style.display = 'block';
+      devamBtn.textContent = `Devam Et · ${durum.oyuncu.ad} · Kat ${durum.kat} (${durum.oyuncu.can}/${durum.oyuncu.enCokCan})`;
+      devamBtn.onclick = () => {
+        cizici.durumEsitle(durum, []);
+        arayuzGuncelle();
+        void portreleriCiz();
+        document.getElementById('ana-ekran')!.classList.remove('show');
+      };
+    }
+    document.getElementById('ana-yeni')!.onclick = yeniOyunBaslat;
+    cizici.durumEsitle(durum, []);
+    arayuzGuncelle();
+    void portreleriCiz();
+  })
+  .catch((hata) => {
+    const ozet = document.getElementById('sinif-ozet');
+    if (ozet) ozet.textContent = `Başlatma hatası: ${hata instanceof Error ? hata.message : String(hata)}`;
+  });
 
 // Çevrimdışı PWA desteği (yalnız HTTPS / GitHub Pages üzerinde etkinleşir)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
