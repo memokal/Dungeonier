@@ -331,7 +331,7 @@ button { font-family: inherit; color: inherit; }
 .slot {
   width: 100%; height: 48px; background: linear-gradient(180deg, #0a0d15 0%, #141926 100%);
   border: 1.5px solid #485269; border-radius: 3px; display: flex; align-items: center; justify-content: center;
-  position: relative; cursor: pointer;
+  position: relative; cursor: pointer; touch-action: none;
 }
 .slot:hover { border-color: var(--brass-hi); }
 .slot.nadir { border-color: #5b9cd6; }
@@ -340,16 +340,31 @@ button { font-family: inherit; color: inherit; }
 .slot .s-tag { position: absolute; bottom: 1px; right: 3px; font-size: 9.5px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .slot .s-tag.ust { bottom: auto; top: 1px; right: 3px; }
 .slot .s-lbl { position: absolute; top: 1px; left: 3px; font-size: 7.5px; font-weight: 700; color: #6d7c9e; pointer-events: none; }
-.slot.drop-uygun, .inv-grid.drop-uygun { border-color: var(--cyan) !important; box-shadow: 0 0 12px rgba(107, 228, 255, 0.65), inset 0 0 10px rgba(107, 228, 255, 0.28); }
-.slot.surukleniyor { opacity: 0.35; }
+.slot.drop-uygun, .inv-grid.drop-uygun { border-color: var(--cyan) !important; box-shadow: 0 0 14px rgba(107, 228, 255, 0.72), inset 0 0 12px rgba(107, 228, 255, 0.32); }
+.slot.surukleniyor { opacity: 0.28; transform: scale(0.94); }
 .inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 170px; overflow-y: auto; padding: 3px; border: 1px solid transparent; border-radius: 4px; }
 #surukle-hayalet {
-  position: fixed; z-index: 80; width: 42px; height: 42px; pointer-events: none; display: none;
-  align-items: center; justify-content: center; border-radius: 5px;
-  background: rgba(15, 20, 34, 0.92); border: 1.5px solid var(--cyan);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85); transform: translate(-50%, -50%);
+  position: fixed; z-index: 80; width: 50px; height: 50px; pointer-events: none; display: none;
+  align-items: center; justify-content: center; border-radius: 7px;
+  background: radial-gradient(circle at 50% 45%, rgba(42, 54, 82, 0.96) 0%, rgba(12, 16, 28, 0.95) 100%);
+  border: 2px solid #ffe299;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.92), 0 0 16px rgba(242, 190, 84, 0.55);
+  transform: translate(-50%, -50%) scale(1.12);
 }
-#surukle-hayalet img { width: 34px; height: 34px; image-rendering: pixelated; }
+#surukle-hayalet img { width: 38px; height: 38px; image-rendering: pixelated; }
+
+/* KAT GEÇİŞ FADE OVERLAY */
+#kat-gecis {
+  position: absolute; inset: 0; z-index: 95; background: #030408;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+#kat-gecis.aktif { opacity: 1; pointer-events: auto; }
+.kat-gecis-baslik {
+  font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 900; letter-spacing: 0.08em;
+  color: var(--parchment); text-shadow: 0 0 18px rgba(242, 190, 84, 0.45);
+}
+.kat-gecis-alt { font-size: 11px; color: var(--muted); font-weight: 700; }
 
 .ins-head { display: flex; align-items: center; gap: 11px; padding-bottom: 9px; border-bottom: 1px solid rgba(168, 134, 75, 0.38); }
 .ins-icon { width: 52px; height: 52px; border-radius: 4px; background: linear-gradient(180deg, #0b0e16 0%, #151a28 100%); border: 1.5px solid #59627a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -453,6 +468,12 @@ button { font-family: inherit; color: inherit; }
 .yet-kart.acik .yet-detay { display: block; }
 .yet-kilit-etiket { font-size: 9px; font-weight: 800; color: #ff99ab; background: rgba(65, 18, 28, 0.8); border: 1px solid #8a3044; border-radius: 3px; padding: 2px 5px; white-space: nowrap; }
 .mini-harita { width: 100%; aspect-ratio: 1; background: #05070e; border: 1px solid #485269; image-rendering: pixelated; cursor: pointer; }
+.harita-legend {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 6px;
+  background: #0a0d15; border: 1px solid #2b3348; border-radius: 4px; padding: 6px 8px;
+}
+.hl-oge { display: flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; color: #cbd5ec; white-space: nowrap; }
+.hl-renk { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; }
 
 /* ANA EKRAN */
 .ana-kapak {
@@ -551,10 +572,28 @@ button { font-family: inherit; color: inherit; }
   position: absolute; font-size: 13px; font-weight: 900; color: #8c9bbd; text-shadow: 0 1px 2px #000; pointer-events: none;
 }
 .kazan-gorsel .kf-ok { font-size: 12px; font-weight: 900; color: var(--gold); }
+.kazan-envanter-kutu {
+  display: flex; flex-direction: column; gap: 5px; background: #0a0d15; border: 1px solid #2e364a; border-radius: 4px; padding: 6px 8px;
+}
+.kazan-env-satir { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kazan-env-etiket { font-size: 9.5px; font-weight: 800; color: var(--parchment); min-width: 66px; flex-shrink: 0; }
+.kazan-env-etiket.eksik { color: var(--muted); }
+.kazan-env-ikonlar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; }
+.kazan-mini-slot {
+  width: 26px; height: 26px; border-radius: 3px; background: #141a29; border: 1px solid #d4ae62;
+  display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; padding: 0;
+}
+.kazan-mini-slot img { width: 18px; height: 18px; image-rendering: pixelated; pointer-events: none; }
+.kazan-mini-slot .km-adet { position: absolute; top: -2px; left: 1px; font-size: 8px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.kazan-mini-slot .iksir-sembol { font-size: 9px; bottom: -1px; right: 1px; }
+.kazan-mini-slot.yok { border-color: #363e52; background: #0b0e16; }
+.kazan-mini-slot.yok img { filter: grayscale(1) brightness(0.45); opacity: 0.65; }
+.kazan-mini-slot.yok .iksir-sembol { opacity: 0.4; }
 .kazan-secili-bilgi {
-  min-height: 22px; background: #090c14; border: 1px solid #353f57; border-radius: 3px;
+  height: 30px; min-height: 30px; max-height: 30px; line-height: 20px; box-sizing: border-box; flex-shrink: 0;
+  background: #090c14; border: 1px solid #353f57; border-radius: 3px;
   padding: 4px 8px; font-size: 10.5px; font-weight: 700; color: var(--parchment);
-  display: flex; align-items: center; justify-content: space-between;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;
 }
 .kazan-durum { font-size: 9.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 3px; }
 .kazan-durum.var { background: rgba(34, 92, 58, 0.7); color: var(--good); border: 1px solid #4fa874; }

@@ -144,6 +144,7 @@ kok.innerHTML = `
           <button class="close-x" data-kapat="ov-harita">✕</button>
         </div>
         <canvas id="mini-harita" class="mini-harita" width="272" height="272"></canvas>
+        <div class="harita-legend" id="harita-legend"></div>
       </div>
     </div>
 
@@ -166,7 +167,8 @@ kok.innerHTML = `
         <button class="ibtn" id="m-durul">Durulana Kadar Bekle</button>
         <button class="ibtn" id="m-profil">Başarımlar &amp; Geçmiş</button>
         <div id="dev-bolum" style="display:none;flex-direction:column;gap:7px;padding-top:6px;border-top:1px dashed #485269"></div>
-        <button class="ibtn danger" id="m-yeni">Yeni Koşu Başlat</button>
+        <button class="ibtn gold" id="m-hizli-yeni">Aynı Sınıfla Hızlı Başlat</button>
+        <button class="ibtn danger" id="m-menu-don">Ana Menüye Dön (Sınıf Seç)</button>
       </div>
     </div>
 
@@ -213,6 +215,12 @@ kok.innerHTML = `
         <button class="ibtn" id="ana-profil" style="padding:6px 10px;font-size:11px">Başarımlar &amp; Koşu Geçmişi</button>
       </div>
       <div class="sub-line">PC: Tıkla/WASD · Shift: Hamle · 1-4: Beceri/Kemer · Tab: Sekme · Karaktere Dokun: Bekle</div>
+    </div>
+
+    <!-- KAT GEÇİŞ FADE PERDESİ -->
+    <div id="kat-gecis">
+      <div class="kat-gecis-baslik" id="kat-gecis-baslik"></div>
+      <div class="kat-gecis-alt" id="kat-gecis-alt"></div>
     </div>
   </div>
 </div>
@@ -460,6 +468,23 @@ function yuruyusDurdur(): void {
   yuruyusZamanlayici = 0;
 }
 
+function guvenliEngelMi(x: number, y: number, haricCanavarId = -1): boolean {
+  const h = durum.harita;
+  if (durum.canavarlar.some((c) => c.can > 0 && c.id !== haricCanavarId && c.x === x && c.y === y)) return true;
+  if (durum.ficilar.some((f) => !f.patladi && f.x === x && f.y === y)) return true;
+  const k = kareAl(h, x, y);
+  if (k === 'tuzak_ok' && h.goruluyor[y * h.genislik + x] > 0) return true;
+  if (durum.zeminEfektleri?.some((z) => z.x === x && z.y === y && (z.tur === 'zehir' || z.tur === 'alev'))) return true;
+  return false;
+}
+
+function guvenliYolBul(hedefX: number, hedefY: number, haricCanavarId = -1): [number, number][] {
+  const o = durum.oyuncu;
+  // Hedef karenin kendisi fıçı/tuzak/tehlike ise otomatik yürüme o kareye basmasın
+  if (haricCanavarId < 0 && guvenliEngelMi(hedefX, hedefY)) return [];
+  return yolBul(durum.harita, o.x, o.y, hedefX, hedefY, (x, y) => guvenliEngelMi(x, y, haricCanavarId));
+}
+
 function yuruyusBaslat(yol: [number, number][]): void {
   yuruyusDurdur();
   if (!yol.length) return;
@@ -469,9 +494,14 @@ function yuruyusBaslat(yol: [number, number][]): void {
       yuruyusDurdur();
       return;
     }
+    const [nx, ny] = yuruyusKuyruk.shift()!;
+    // Adım atmadan hemen önce hedef karede fıçı, görünür tuzak veya zararlı zemin varsa dur!
+    if (guvenliEngelMi(nx, ny)) {
+      yuruyusDurdur();
+      return;
+    }
     const oncekiCan = durum.oyuncu.can;
     const oncekiGorunen = durum.canavarlar.filter((c) => c.can > 0 && gorunuyorMu(durum.harita, c.x, c.y)).length;
-    const [nx, ny] = yuruyusKuyruk.shift()!;
     const ok = eylemUygula({ tur: 'yuru', x: nx, y: ny });
     const yeniGorunen = durum.canavarlar.filter((c) => c.can > 0 && gorunuyorMu(durum.harita, c.x, c.y)).length;
     if (!ok || durum.oyuncu.can < oncekiCan || yeniGorunen > oncekiGorunen) {
@@ -508,11 +538,7 @@ function haritaKareTiklandi(gx: number, gy: number): void {
     return;
   }
 
-  const engelKareMi = (x: number, y: number, haricCanavarId = -1) =>
-    durum.canavarlar.some((c) => c.can > 0 && c.id !== haricCanavarId && c.x === x && c.y === y) ||
-    durum.ficilar.some((f) => !f.patladi && f.x === x && f.y === y);
-
-  // Tüccar veya Simya Kazanı etkileşimi (bitişiğindeysen aç; uzaktaysan yanına yürü!)
+  // Tüccar veya Simya Kazanı etkileşimi (bitişiğindeysen aç; uzaktaysan yanına güvenli yürü!)
   const basilanTur = kareAl(durum.harita, gx, gy);
   if (basilanTur === 'tuccar' || basilanTur === 'kazan') {
     if (mesafeChebyshev(o.x, o.y, gx, gy) <= 1) {
@@ -521,9 +547,9 @@ function haritaKareTiklandi(gx: number, gy: number): void {
     } else {
       const komsu = [[1, 0], [-1, 0], [0, 1], [0, -1]]
         .map(([dx, dy]) => [gx + dx, gy + dy] as [number, number])
-        .find(([nx, ny]) => !engelKareMi(nx, ny) && kareAl(durum.harita, nx, ny) !== 'duvar');
+        .find(([nx, ny]) => !guvenliEngelMi(nx, ny) && kareAl(durum.harita, nx, ny) !== 'duvar');
       if (komsu) {
-        const yol = yolBul(durum.harita, o.x, o.y, komsu[0], komsu[1], (x, y) => engelKareMi(x, y));
+        const yol = guvenliYolBul(komsu[0], komsu[1]);
         if (yol.length > 0) yuruyusBaslat(yol);
       }
     }
@@ -537,7 +563,7 @@ function haritaKareTiklandi(gx: number, gy: number): void {
     if (mesafeChebyshev(o.x, o.y, gx, gy) <= s.silahMenzil) {
       eylemUygula({ tur: 'fici_vur', ficiId: tiklananFici.id });
     } else {
-      const yol = yolBul(durum.harita, o.x, o.y, gx, gy, (x, y) => engelKareMi(x, y));
+      const yol = yolBul(durum.harita, o.x, o.y, gx, gy, (x, y) => guvenliEngelMi(x, y));
       if (yol.length > 1) eylemUygula({ tur: 'yuru', x: yol[0][0], y: yol[0][1] });
     }
     return;
@@ -565,7 +591,7 @@ function haritaKareTiklandi(gx: number, gy: number): void {
     if (mesafeChebyshev(o.x, o.y, gx, gy) <= s.silahMenzil) {
       eylemUygula({ tur: 'vur', canavarId: hedef.id });
     } else {
-      const yol = yolBul(durum.harita, o.x, o.y, gx, gy, (x, y) => engelKareMi(x, y, hedef.id));
+      const yol = guvenliYolBul(gx, gy, hedef.id);
       if (yol.length > 0) eylemUygula({ tur: 'yuru', x: yol[0][0], y: yol[0][1] });
     }
     return;
@@ -576,13 +602,46 @@ function haritaKareTiklandi(gx: number, gy: number): void {
     return;
   }
 
-  // Uzak kareye yürürken fıçıların etrafından dolaş (asla fıçıya çarpıp patlatma!)
-  const yol = yolBul(durum.harita, o.x, o.y, gx, gy, (x, y) => engelKareMi(x, y));
+  // Uzak kareye yürürken fıçılar, bilinen tuzaklar ve zehir/alev alanlarının etrafından dolaş!
+  const yol = guvenliYolBul(gx, gy);
   if (yol.length > 0) {
     const gorunenDusmanVar = durum.canavarlar.some((c) => c.can > 0 && gorunuyorMu(durum.harita, c.x, c.y));
     if (gorunenDusmanVar) eylemUygula({ tur: 'yuru', x: yol[0][0], y: yol[0][1] });
     else yuruyusBaslat(yol);
   }
+}
+
+interface PortreKatmanlar {
+  sirt: HTMLImageElement;
+  beden: HTMLCanvasElement;
+  kalkan: HTMLImageElement;
+  kafa: HTMLImageElement;
+  silahImg: HTMLImageElement | null;
+  kol: HTMLCanvasElement;
+  baslikImg: HTMLImageElement | null;
+  baslikGorunus: string | null;
+  yanelVar: boolean;
+}
+const portreOnbellek = new Map<string, PortreKatmanlar>();
+let portreNefesFaz = 0;
+
+function portreKareCiz(cv: HTMLCanvasElement, k: PortreKatmanlar, nefes: number): void {
+  const g = cv.getContext('2d')!;
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, 80, 80);
+  // Canlı nefes alma hareketi: göğüs/kafa/silah hafif yükselip iner, pelerin yumuşak sallanır
+  const dy = nefes; // 0 veya -1.2 px
+  const pelerinDx = nefes < -0.4 ? -1 : 0;
+  g.drawImage(k.sirt, 9 + pelerinDx, 30 + dy * 0.5);
+  g.drawImage(k.beden, 0, 0, 80, 80, 0, dy * 0.5, 80, 80 - dy * 0.5);
+  if (k.yanelVar) g.drawImage(k.kalkan, 44, 37 + dy, 22, 22);
+  if (k.baslikGorunus !== 'tam') g.drawImage(k.kafa, 27, 14 + dy);
+  if (k.baslikImg) {
+    const by = k.baslikGorunus === 'tam' ? 14 : k.baslikGorunus === 'tac' ? 6 : 8;
+    g.drawImage(k.baslikImg, 27, by + dy, 28, 28);
+  }
+  if (k.silahImg) g.drawImage(k.silahImg, 32, 28 + dy * 1.15, 30, 30);
+  g.drawImage(k.kol, 0, 0, 80, 80, 0, dy * 0.85, 80, 80);
 }
 
 async function portreCizTek(
@@ -611,22 +670,36 @@ async function portreCizTek(
     yukle(OYUN_GORSEL.bedenAgir3Kol),
     baslikVeriId ? yukle(pikselBaslik(baslikVeriId)) : Promise.resolve(null),
   ]);
-  const beden = zirhKatmanUret(bedenImg, zirhTur);
-  const kol = zirhKatmanUret(kolImg, zirhTur);
-  const g = cv.getContext('2d')!;
-  g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, 80, 80);
-  g.drawImage(sirt, 9, 30);
-  g.drawImage(beden, 0, 0, 80, 80, 0, 0, 80, 80);
-  if (yanelVar) g.drawImage(kalkan, 44, 37, 22, 22);
-  if (baslikGorunus !== 'tam') g.drawImage(kafa, 27, 14);
-  if (baslikImg) {
-    const by = baslikGorunus === 'tam' ? 14 : baslikGorunus === 'tac' ? 6 : 8;
-    g.drawImage(baslikImg, 27, by, 28, 28);
-  }
-  if (silahImg) g.drawImage(silahImg, 32, 28, 30, 30);
-  g.drawImage(kol, 0, 0, 80, 80, 0, 0, 80, 80);
+  const kat: PortreKatmanlar = {
+    sirt,
+    beden: zirhKatmanUret(bedenImg, zirhTur),
+    kalkan,
+    kafa,
+    silahImg,
+    kol: zirhKatmanUret(kolImg, zirhTur),
+    baslikImg,
+    baslikGorunus,
+    yanelVar,
+  };
+  portreOnbellek.set(cvId, kat);
+  portreKareCiz(cv, kat, 0);
 }
+
+// Çanta ve Ana Ekran avatarlarını canlı nefes alıp verir şekilde oynat
+window.setInterval(() => {
+  portreNefesFaz += 0.28;
+  const nefes = Math.sin(portreNefesFaz) > 0.15 ? -1.4 : 0;
+  if (document.getElementById('ov-canta')?.classList.contains('show')) {
+    const cv = document.getElementById('cantaHeroCanvas') as HTMLCanvasElement | null;
+    const kat = portreOnbellek.get('cantaHeroCanvas');
+    if (cv && kat) portreKareCiz(cv, kat, nefes);
+  }
+  if (document.getElementById('ana-ekran')?.classList.contains('show')) {
+    const cv = document.getElementById('anaHeroCanvas') as HTMLCanvasElement | null;
+    const kat = portreOnbellek.get('anaHeroCanvas');
+    if (cv && kat) portreKareCiz(cv, kat, nefes);
+  }
+}, 140);
 
 async function portreleriCiz(): Promise<void> {
   const o = durum.oyuncu;
@@ -792,7 +865,7 @@ function tuketimAciklamaDoldur(veriId: string): string {
   }
   // Oyuncu için net durum açıklamaları (ham terim bırakma!)
   if (veriId === 'ag') {
-    return 'Hedefi 3 tur Kök yapar (yerine sabitler, hareket edemez; ancak yanındaki hedeflere vurmaya devam edebilir).';
+    return 'Hedefi 5 tur Kök yapar (yerine sabitler, hareket edemez; ancak yanındaki hedeflere vurmaya devam edebilir).';
   }
   if (veriId === 'duman_topu') {
     return 'Etrafına duman yayar ve seni 3 tur görünmez kılar; sonraki saldırın sürpriz vuruş sayılır.';
@@ -888,7 +961,7 @@ function arayuzGuncelle(): void {
         arayuzGuncelle();
         return;
       }
-      const yol = yolBul(durum.harita, o.x, o.y, h.hedef[0], h.hedef[1]);
+      const yol = guvenliYolBul(h.hedef[0], h.hedef[1]);
       if (yol.length > 0) yuruyusBaslat(yol);
     };
     ipucuBagla(bBekle, 'Bekle (Boşluk veya Karaktere Dokun)', '1 tur yerinde bekler; düşmanlar hamlesini yapar.');
@@ -971,7 +1044,7 @@ function arayuzGuncelle(): void {
   }
 }
 
-// ÇANTA SÜRÜKLE-BIRAK (PC fare + Mobil dokunmatik uyumlu)
+// ÇANTA SÜRÜKLE-BIRAK (PC fare + Mobil basılı tutunca ele yapışır!)
 function surukleBagla(
   el: HTMLElement,
   esya: EsyaOrnek,
@@ -982,28 +1055,49 @@ function surukleBagla(
     if (ev.button === 2) return;
     const basX = ev.clientX;
     const basY = ev.clientY;
+    let sonX = basX;
+    let sonY = basY;
+    const dokunmatik = ev.pointerType === 'touch';
+    const suruklenebilir = Boolean(takiliYuva) || esya.tur !== 'tuketim';
     let surukleniyor = false;
     const hayalet = document.getElementById('surukle-hayalet')!;
     const hedefYuvaEl = !takiliYuva && esya.tur !== 'tuketim' ? document.getElementById(`eq-${esya.tur}`) : null;
     const cantaIzgara = document.getElementById('canta-izgara')!;
 
+    const hayaletKonum = (x: number, y: number) => {
+      hayalet.style.left = `${x}px`;
+      hayalet.style.top = `${dokunmatik ? y - 26 : y}px`;
+    };
+
+    const suruklemeyiBaslat = () => {
+      if (surukleniyor || !suruklenebilir) return;
+      surukleniyor = true;
+      el.classList.add('surukleniyor');
+      hayalet.innerHTML = `<img src="${esyaSimgeYolu(esya.veriId)}" alt="">`;
+      hayalet.style.display = 'flex';
+      hayaletKonum(sonX, sonY);
+      if (hedefYuvaEl) hedefYuvaEl.classList.add('drop-uygun');
+      if (takiliYuva) cantaIzgara.classList.add('drop-uygun');
+      ses.cal('dugme', 1);
+    };
+
+    const basiliZaman = suruklenebilir ? window.setTimeout(suruklemeyiBaslat, 165) : 0;
+
     const hareket = (mv: PointerEvent) => {
-      if (!surukleniyor && Math.hypot(mv.clientX - basX, mv.clientY - basY) > 8) {
-        if (!takiliYuva && esya.tur === 'tuketim') return; // tüketimlikler giyilmez
-        surukleniyor = true;
-        el.classList.add('surukleniyor');
-        hayalet.innerHTML = `<img src="${esyaSimgeYolu(esya.veriId)}" alt="">`;
-        hayalet.style.display = 'flex';
-        if (hedefYuvaEl) hedefYuvaEl.classList.add('drop-uygun');
-        if (takiliYuva) cantaIzgara.classList.add('drop-uygun');
+      sonX = mv.clientX;
+      sonY = mv.clientY;
+      if (!surukleniyor && Math.hypot(sonX - basX, sonY - basY) > 7) {
+        window.clearTimeout(basiliZaman);
+        if (!suruklenebilir) return;
+        suruklemeyiBaslat();
       }
       if (surukleniyor) {
-        hayalet.style.left = `${mv.clientX}px`;
-        hayalet.style.top = `${mv.clientY}px`;
+        hayaletKonum(sonX, sonY);
       }
     };
 
     const birak = (up: PointerEvent) => {
+      window.clearTimeout(basiliZaman);
       window.removeEventListener('pointermove', hareket);
       window.removeEventListener('pointerup', birak);
       window.removeEventListener('pointercancel', birak);
@@ -1045,7 +1139,7 @@ function surukleBagla(
 function cantaAc(): void {
   const o = durum.oyuncu;
   document.getElementById('canta-baslik')!.textContent = `ÇANTA · KAT ${durum.kat}`;
-  document.getElementById('canta-alt')!.textContent = `${o.canta.length}/24 yuva · Sürükle-bırak ile tak/çıkar · Dokun: detay`;
+  document.getElementById('canta-alt')!.textContent = `${o.canta.length} / 24 yuva`;
   document.getElementById('kaynak-serit')!.innerHTML = `
     <span style="color:var(--gold)">Altın: ${o.altin}</span>
     <span style="color:var(--cyan)">Örs Taşı: ${o.orsTasi}</span>
@@ -1232,9 +1326,9 @@ function karakterModalAc(sekme?: 'stat' | 'yet'): void {
 
   if (karSekme === 'stat') {
     const nitKartlar: { key: 'KUV' | 'CEV' | 'ZIH'; ad: string; sim: string; bg: string; ozet: string }[] = [
-      { key: 'KUV', ad: 'Kuvvet (KUV)', sim: '⚔', bg: 'linear-gradient(180deg,#5c2329,#2b1014)', ozet: 'Can, ağır silah ve zırh gereği' },
-      { key: 'CEV', ad: 'Çeviklik (ÇEV)', sim: '✦', bg: 'linear-gradient(180deg,#1d4a3a,#0e241c)', ozet: 'İsabet, kaçınma ve kritik şansı' },
-      { key: 'ZIH', ad: 'Zihin (ZİH)', sim: '◈', bg: 'linear-gradient(180deg,#1d3d5e,#0f1e30)', ozet: 'En çok Öz ve asa/büyü gücü' },
+      { key: 'KUV', ad: 'Kuvvet (KUV)', sim: '⚔', bg: 'linear-gradient(180deg,#5c2329,#2b1014)', ozet: 'Can, Kuvvet hasarı ve eşya gereksinimi' },
+      { key: 'CEV', ad: 'Çeviklik (ÇEV)', sim: '✦', bg: 'linear-gradient(180deg,#1d4a3a,#0e241c)', ozet: 'İsabet, kaçınma, kritik ve Çeviklik hasarı' },
+      { key: 'ZIH', ad: 'Zihin (ZİH)', sim: '◈', bg: 'linear-gradient(180deg,#1d3d5e,#0f1e30)', ozet: 'Öz kapasitesi, Zihin hasarı ve eşya gereksinimi' },
     ];
 
     ic.innerHTML = `
@@ -1281,25 +1375,61 @@ function karakterModalAc(sekme?: 'stat' | 'yet'): void {
       };
     });
 
+    const artiBirSimule = (key: 'KUV' | 'CEV' | 'ZIH') =>
+      oyuncuSayilari({
+        ...durum,
+        oyuncu: { ...o, nitelik: { ...o.nitelik, [key]: o.nitelik[key] + 1 } },
+      });
+
     const statAciklamalar: Record<string, () => void> = {
-      KUV: () =>
-        statIpucuAc('Kuvvet (KUV)', 'Fiziksel dayanıklılığı ve KUV tabanlı silahların (Kılıç, Balta, Topuz, Mızrak) hasarını artırır. Orta/Ağır zırh ve miğferleri cezasız giymeni sağlar.', [
-          ['Mevcut Değer', String(o.nitelik.KUV)],
-          ['Can Katkısı', `+${o.nitelik.KUV * VERI.denge.oyuncu.canKuvBasina} En Çok Can`],
-          ['KUV Silah / BG Katkısı', `+%${o.nitelik.KUV * 3} hasar`],
-        ]),
-      CEV: () =>
-        statIpucuAc('Çeviklik (ÇEV)', 'Her puan isabeti, kaçınmayı ve kritik vuruş olasılığını yükseltir. Hançer, Yay, Pençe ve Hafif Zırhlar için ana niteliktir.', [
-          ['Mevcut Değer', String(o.nitelik.CEV)],
+      KUV: () => {
+        const s1 = artiBirSimule('KUV');
+        const canArtis = s1.enCokCan - s.enCokCan;
+        const bgArtis = s1.beceriGucu - s.beceriGucu;
+        const satirlar: [string, string][] = [
+          ['Mevcut KUV', String(o.nitelik.KUV)],
+          ['En Çok Can', `+${o.nitelik.KUV * VERI.denge.oyuncu.canKuvBasina} Can (Toplam ${s.enCokCan})`],
+          ['Kuvvet Hasarı', `+%${o.nitelik.KUV * 3}`],
+          ['Gereksinim', 'Kuvvet eşyaları'],
+          [
+            'Sonraki +1 KUV',
+            `+${canArtis} Can · +%3 Hasar${bgArtis > 0.05 ? ` · +${bgArtis.toFixed(1)} BG` : ''}`,
+          ],
+        ];
+        statIpucuAc('Kuvvet (KUV)', 'En çok Canı ve Kuvvet tabanlı hasarı artırır. Kuvvet eşyalarının gereksinimini karşılar.', satirlar);
+      },
+      CEV: () => {
+        const s1 = artiBirSimule('CEV');
+        const bgArtis = s1.beceriGucu - s.beceriGucu;
+        const satirlar: [string, string][] = [
+          ['Mevcut ÇEV', String(o.nitelik.CEV)],
           ['İsabet / Kaçınma', `+${o.nitelik.CEV} İsabet · +%${o.nitelik.CEV} Kaçınma`],
-          ['Kritik Katkısı', `+%${(o.nitelik.CEV * 0.5).toFixed(1)} Kritik`],
-        ]),
-      ZIH: () =>
-        statIpucuAc('Zihin (ZİH)', 'En çok Öz kapasiteni artırır; Asa, Büyücü Cüppesi ve Şapkası gereksinimlerini karşılar.', [
-          ['Mevcut Değer', String(o.nitelik.ZIH)],
-          ['Öz Katkısı', `+${Math.floor(o.nitelik.ZIH * 0.5)} En Çok Öz`],
-          ['Asa Hasarı', `+%${o.nitelik.ZIH * 3}`],
-        ]),
+          ['Kritik Olasılığı', `+%${(o.nitelik.CEV * 0.5).toFixed(1)} (Toplam %${s.kritikOlasilik.toFixed(1)})`],
+          ['Çeviklik Hasarı', `+%${o.nitelik.CEV * 3}`],
+          ['Gereksinim', 'Çeviklik eşyaları'],
+          [
+            'Sonraki +1 ÇEV',
+            `+1 İsabet · +%1 Kaçınma · +%0.5 Kritik${bgArtis > 0.05 ? ` · +${bgArtis.toFixed(1)} BG` : ''}`,
+          ],
+        ];
+        statIpucuAc('Çeviklik (ÇEV)', 'İsabet, Kaçınma, Kritik ve Çeviklik tabanlı hasarı artırır. Çeviklik eşyalarının gereksinimini karşılar.', satirlar);
+      },
+      ZIH: () => {
+        const s1 = artiBirSimule('ZIH');
+        const ozArtis = s1.enCokOz - s.enCokOz;
+        const bgArtis = s1.beceriGucu - s.beceriGucu;
+        const satirlar: [string, string][] = [
+          ['Mevcut ZİH', String(o.nitelik.ZIH)],
+          ['En Çok Öz', `+${Math.floor(o.nitelik.ZIH * VERI.denge.oyuncu.ozZihBasina)} Öz (Toplam ${s.enCokOz})`],
+          ['Zihin Hasarı', `+%${o.nitelik.ZIH * 3}`],
+          ['Gereksinim', 'Zihin eşyaları'],
+          [
+            'Sonraki +1 ZİH',
+            `${ozArtis > 0 ? `+${ozArtis} Öz` : '+0.5 Öz (sonraki çiftte +1)'} · +%3 Hasar${bgArtis > 0.05 ? ` · +${bgArtis.toFixed(1)} BG` : ''}`,
+          ],
+        ];
+        statIpucuAc('Zihin (ZİH)', 'En çok Özü ve Zihin tabanlı hasarı artırır. Zihin eşyalarının gereksinimini karşılar.', satirlar);
+      },
       zirh: () =>
         statIpucuAc('Zırh', 'Gelen fiziksel saldırı hasarını doğrudan azaltır (hasar en az %25 vurur). Zırh, Başlık ve Kalkan toplamından gelir; nitelik gereği eksikse ceza kesilir.', [
           ['Toplam Zırh', String(s.zirh)],
@@ -1443,10 +1573,18 @@ function haritaModalAc(): void {
                 ? '#ff9d42'
                 : t === 'kazan'
                   ? '#6ee7a8'
-                  : gor === 2
-                    ? '#786d5f'
-                    : '#4a433b';
+                  : t === 'tuzak_ok'
+                    ? '#c84bff'
+                    : gor === 2
+                      ? '#786d5f'
+                      : '#4a433b';
       g.fillRect(ox + x * b, oy + y * b, b, b);
+    }
+  }
+  for (const f of durum.ficilar) {
+    if (!f.patladi && h.goruluyor[f.y * h.genislik + f.x] > 0) {
+      g.fillStyle = '#d95b26';
+      g.fillRect(ox + f.x * b + 1, oy + f.y * b + 1, Math.max(2, b - 2), Math.max(2, b - 2));
     }
   }
   for (const e of durum.yerEsyalari) {
@@ -1464,6 +1602,27 @@ function haritaModalAc(): void {
   g.fillStyle = '#ffffff';
   g.fillRect(ox + durum.oyuncu.x * b, oy + durum.oyuncu.y * b, b, b);
 
+  const legendOgeler: [string, string][] = [
+    ['#ffffff', 'Sen'],
+    ['#ff5c78', 'Düşman'],
+    ['#ffd470', 'Boss'],
+    ['#f2be54', 'Merdiven'],
+    ['#6be4ff', 'Eşya'],
+    ['#ff9d42', 'Tüccar'],
+    ['#6ee7a8', 'Simya Kazanı'],
+    ['#d95b26', 'Barut Fıçısı'],
+    ['#c84bff', 'Tuzak'],
+    ['#245880', 'Su'],
+    ['#786d5f', 'Zemin'],
+    ['#3a342c', 'Duvar'],
+  ];
+  const legEl = document.getElementById('harita-legend');
+  if (legEl) {
+    legEl.innerHTML = legendOgeler
+      .map(([renk, ad]) => `<div class="hl-oge"><span class="hl-renk" style="background:${renk}"></span><span>${ad}</span></div>`)
+      .join('');
+  }
+
   cv.onclick = (ev) => {
     const r = cv.getBoundingClientRect();
     const cx = ((ev.clientX - r.left) / r.width) * cv.width;
@@ -1472,11 +1631,32 @@ function haritaModalAc(): void {
     const gy = Math.floor((cy - oy) / b);
     if (gx >= 0 && gy >= 0 && gx < h.genislik && gy < h.yukseklik && h.goruluyor[gy * h.genislik + gx] > 0) {
       document.getElementById('ov-harita')!.classList.remove('show');
-      const yol = yolBul(h, durum.oyuncu.x, durum.oyuncu.y, gx, gy);
+      const yol = guvenliYolBul(gx, gy);
       if (yol.length > 0) yuruyusBaslat(yol);
     }
   };
   document.getElementById('ov-harita')!.classList.add('show');
+}
+
+function merdivenInAnimasyonlu(azikYe: boolean): void {
+  const perde = document.getElementById('kat-gecis')!;
+  const baslikEl = document.getElementById('kat-gecis-baslik')!;
+  const altEl = document.getElementById('kat-gecis-alt')!;
+  const hedefKat = durum.kat + 1;
+  baslikEl.textContent = `${hedefKat}. KATA İNİLİYOR`;
+  altEl.textContent = azikYe ? 'Azık yenildi · Merdivenden iniliyor…' : 'Merdivenden iniliyor…';
+  ses.cal('merdiven', 2);
+  perde.classList.add('aktif');
+
+  window.setTimeout(() => {
+    eylemUygula({ tur: 'merdiven_in', azikYe });
+    const bolgeAd = VERI.bolgeler.find((b) => b.id === durum.bolgeId)?.ad ?? 'Zindan';
+    baslikEl.textContent = `${bolgeAd.toUpperCase()} · KAT ${durum.kat}`;
+    altEl.textContent = durum.kat % 4 === 0 ? 'Bölge Boss Arenası' : 'Yeni kat hazır';
+    window.setTimeout(() => {
+      perde.classList.remove('aktif');
+    }, 340);
+  }, 300);
 }
 
 function merdivenModalAc(): void {
@@ -1498,11 +1678,11 @@ function merdivenModalAc(): void {
   document.getElementById('md-iptal')!.onclick = () => document.getElementById('ov-merdiven')!.classList.remove('show');
   document.getElementById('md-in')!.onclick = () => {
     document.getElementById('ov-merdiven')!.classList.remove('show');
-    eylemUygula({ tur: 'merdiven_in', azikYe: false });
+    merdivenInAnimasyonlu(false);
   };
   document.getElementById('md-azik')?.addEventListener('click', () => {
     document.getElementById('ov-merdiven')!.classList.remove('show');
-    eylemUygula({ tur: 'merdiven_in', azikYe: true });
+    merdivenInAnimasyonlu(true);
   });
   document.getElementById('ov-merdiven')!.classList.add('show');
 }
@@ -1629,11 +1809,48 @@ function kazanModalAc(): void {
     },
   ];
 
+  // Envanter ve Olmayanlar küçük görsel şeritleri
+  const simyaMalzemeler: { veriId: string; ad: string; img: string; adet: number }[] = [
+    ...iksirIdler.map((id) => {
+      const tb = tuketimBul(id);
+      const adet = o.canta.filter((e) => e.veriId === id).reduce((t, e) => t + e.adet, 0);
+      return { veriId: id, ad: tb?.ad ?? id, img: esyaSimgeYolu(id), adet };
+    }),
+    {
+      veriId: '__nadir__',
+      ad: 'Nadir Ekipman',
+      img: nadirHavuz[0] ? esyaSimgeYolu(nadirHavuz[0].veriId) : OYUN_GORSEL.kilic,
+      adet: nadirHavuz.length,
+    },
+  ];
+  const varOlanlar = simyaMalzemeler.filter((m) => m.adet > 0);
+  const olmayanlar = simyaMalzemeler.filter((m) => m.adet === 0);
+
+  const miniSlotHtml = (m: { veriId: string; ad: string; img: string; adet: number }, yokMu: boolean) => {
+    const sem = m.veriId !== '__nadir__' ? iksirSembolHtml(m.veriId) : '';
+    const bilgi = yokMu ? `${m.ad} — Çantanda yok` : `${m.ad} — Çantanda ×${m.adet}`;
+    return `<button type="button" class="kazan-mini-slot${yokMu ? ' yok' : ''}" data-kbilgi="${bilgi}"><img src="${m.img}" alt="">${!yokMu ? `<span class="km-adet">${m.adet}</span>` : ''}${sem}</button>`;
+  };
+
   const kutu = document.getElementById('kazan-icerik')!;
   kutu.innerHTML = `
     <div class="sheet-head">
-      <div><h2>SİMYA KAZANI</h2><div class="sub-line">Kalan: ${kalan} · Sarı: sende var · Gri/Silüet: eksik</div></div>
+      <div><h2>SİMYA KAZANI</h2><div class="sub-line">Kalan Kullanım Hakkı: ${kalan}</div></div>
       <button class="close-x" id="kz-kapat">✕</button>
+    </div>
+    <div class="kazan-envanter-kutu">
+      <div class="kazan-env-satir">
+        <span class="kazan-env-etiket">Envanter:</span>
+        <div class="kazan-env-ikonlar">${varOlanlar.length ? varOlanlar.map((m) => miniSlotHtml(m, false)).join('') : '<span class="sub-line" style="margin:0">Malzeme yok</span>'}</div>
+      </div>
+      ${
+        olmayanlar.length
+          ? `<div class="kazan-env-satir">
+              <span class="kazan-env-etiket eksik">Olmayanlar:</span>
+              <div class="kazan-env-ikonlar">${olmayanlar.map((m) => miniSlotHtml(m, true)).join('')}</div>
+            </div>`
+          : ''
+      }
     </div>
     <div class="kazan-secili-bilgi" id="kazan-secili-bilgi">Herhangi bir simgeye dokunarak adını gör</div>
     ${tarifler
@@ -1756,23 +1973,46 @@ function canavarBilgiAc(c: CanavarOrnek): void {
   document.getElementById('ov-bilgi')!.classList.add('show');
 }
 
+function anaMenuyeDon(): void {
+  yuruyusDurdur();
+  nisanIptal();
+  document.querySelectorAll<HTMLElement>('.overlay.show').forEach((ov) => ov.classList.remove('show'));
+  sinifSecimCiz();
+  const devamBtn = document.getElementById('ana-devam') as HTMLButtonElement;
+  if (durum.sonuc === 'devam') {
+    devamBtn.style.display = 'block';
+    devamBtn.textContent = `Devam Et · ${durum.oyuncu.ad} · Kat ${durum.kat} (${durum.oyuncu.can}/${durum.oyuncu.enCokCan})`;
+    devamBtn.onclick = () => {
+      document.getElementById('ana-ekran')!.classList.remove('show');
+    };
+  } else {
+    devamBtn.style.display = 'none';
+  }
+  document.getElementById('ana-ekran')!.classList.add('show');
+}
+
 function sonEkranGoster(): void {
   const zafer = durum.sonuc === 'zafer';
   const kutu = document.getElementById('son-icerik')!;
   kutu.className = `rpg-sheet ${zafer ? 'zafer' : 'olum'}`;
   kutu.innerHTML = `
-    <h2 style="font-family:Georgia,serif;font-size:20px;color:${zafer ? 'var(--gold)' : 'var(--danger)'}">${zafer ? 'ZAFER · BALYOZ YENİLDİ' : `${durum.kat}. KATTA ÖLDÜN`}</h2>
-    <div class="ins-desc">${zafer ? 'Eski Mahzen temizlendi! İlk oynanabilir bölge tamamlandı.' : durum.olumNedeni}</div>
+    <h2 style="font-family:Georgia,serif;font-size:20px;color:${zafer ? 'var(--gold)' : 'var(--danger)'}">${zafer ? 'ZAFER · ZİNDAN FETHEDİLDİ' : `${durum.kat}. KATTA ÖLDÜN`}</h2>
+    <div class="ins-desc">${zafer ? 'Bütün bölgeler aşıldı ve zindanın sonuna ulaşıldı!' : durum.olumNedeni}</div>
     <div class="item-stat-list">
       <div class="is-row"><span class="lbl">Puan / Tur</span><span class="val" style="color:var(--gold)">${durum.puan} · ${durum.tur} tur</span></div>
       <div class="is-row"><span class="lbl">Öldürülen / Seviye</span><span class="val">${durum.oldurulen} · Seviye ${durum.oyuncu.seviye}</span></div>
     </div>
-    <div class="son-turlar">${durum.sonTurlar.slice(-8).map((s) => `<div>${s}</div>`).join('')}</div>
+    <div class="son-turlar">${durum.sonTurlar.slice(-12).map((s) => `<div>${s}</div>`).join('')}</div>
     <button class="ibtn gold" id="son-yeniden">Aynı Sınıfla Yeniden</button>
+    <button class="ibtn" id="son-menu">Ana Menüye Dön (Sınıf Seç)</button>
   `;
   document.getElementById('son-yeniden')!.onclick = () => {
     document.getElementById('ov-son')!.classList.remove('show');
     yeniOyunBaslat();
+  };
+  document.getElementById('son-menu')!.onclick = () => {
+    document.getElementById('ov-son')!.classList.remove('show');
+    anaMenuyeDon();
   };
   document.getElementById('ov-son')!.classList.add('show');
 }
@@ -1824,9 +2064,12 @@ document.getElementById('m-profil')!.onclick = () => {
   profilModalAc();
 };
 document.getElementById('ana-profil')!.onclick = profilModalAc;
-document.getElementById('m-yeni')!.onclick = () => {
+document.getElementById('m-hizli-yeni')!.onclick = () => {
   document.getElementById('ov-menu')!.classList.remove('show');
   yeniOyunBaslat();
+};
+document.getElementById('m-menu-don')!.onclick = () => {
+  anaMenuyeDon();
 };
 
 if (import.meta.env.DEV) {

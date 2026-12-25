@@ -1740,19 +1740,36 @@ export class HaritaCizici {
         }
         this.khKip = 'yuru';
         this.khKareZaman = 0;
-        ses.cal('adim', 1);
-        for (let i = 0; i < 3; i++) {
+        const hKareX = ol.hedefX ?? durum.oyuncu.x;
+        const hKareY = ol.hedefY ?? durum.oyuncu.y;
+        const zTur = kareAl(durum.harita, hKareX, hKareY);
+        const adimSesi: SesTuru =
+          zTur === 'su'
+            ? 'adim_su'
+            : durum.bolgeId === 'bataklik'
+              ? 'adim_camur'
+              : durum.bolgeId === 'dokumhane'
+                ? 'adim_metal'
+                : durum.bolgeId === 'buz'
+                  ? 'adim_buz'
+                  : durum.bolgeId === 'bosluk'
+                    ? 'adim_bosluk'
+                    : 'adim_tas';
+        ses.cal(adimSesi, 1);
+        const tozPalet = zTur === 'su' ? PALET.buz : durum.bolgeId === 'buz' ? PALET.buz : PALET.toz;
+        for (let i = 0; i < (zTur === 'su' ? 5 : 3); i++) {
           this.parcacikCikar({
-            bicim: 'duman',
-            x: ox,
-            y: oy + 12,
-            vx: (Math.random() - 0.5) * 20,
-            vy: -14,
+            bicim: zTur === 'su' ? 'kare' : 'duman',
+            x: hx,
+            y: hy + 12,
+            vx: (Math.random() - 0.5) * (zTur === 'su' ? 42 : 20),
+            vy: zTur === 'su' ? -24 - Math.random() * 18 : -14,
+            ay: zTur === 'su' ? 140 : 0,
             omur: 0.3,
-            b: 5,
-            b2: 11,
-            alfa: 0.42,
-            renkler: PALET.toz,
+            b: zTur === 'su' ? 3 : 5,
+            b2: zTur === 'su' ? 1.5 : 11,
+            alfa: zTur === 'su' ? 0.78 : 0.42,
+            renkler: tozPalet,
             isiyan: false,
           });
         }

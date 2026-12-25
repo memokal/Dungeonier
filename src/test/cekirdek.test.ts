@@ -182,6 +182,108 @@ describe('Dungeonier Çekirdek Motoru (Aşama 1 + 2)', () => {
     expect(rBuz.durum.zeminEfektleri.filter((z) => z.tur === 'buz').length).toBeGreaterThan(3);
   });
 
+  it('Balçık bölünmesi ve kat inişi zaman senkronizasyonu: bölünen küçük balçıklar anında 50 kez saldıramaz', () => {
+    const d0 = yeniKosu(777, 'cengaver');
+    d0.oyuncu.zaman = 5000;
+    const ox = d0.oyuncu.x;
+    const oy = d0.oyuncu.y;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        d0.harita.kareler[(oy + dy) * d0.harita.genislik + (ox + dx)] = 'zemin';
+      }
+    }
+    d0.canavarlar = [
+      {
+        id: 8801,
+        veriId: 'balcik',
+        ad: 'Balçık',
+        x: ox + 1,
+        y: oy,
+        can: 1,
+        enCokCan: 12,
+        hasar: 4,
+        zirh: 0,
+        isabet: 75,
+        kacinma: 0,
+        hiz: 100,
+        menzil: 1,
+        davranis: 'yakin',
+        maliyet: 1,
+        zaman: 5000,
+        durum: 'uyanik',
+        sonBilinenX: ox,
+        sonBilinenY: oy,
+        gorusKayipTur: 0,
+        bossMu: false,
+        faz: 1,
+        hucumBekleme: 0,
+        bolunmusMu: false,
+        acikKalanTur: 1,
+        durumlar: [],
+      },
+    ];
+    const r = uygula(d0, { tur: 'vur', canavarId: 8801 });
+    expect(r.ok).toBe(true);
+    expect(r.durum.sonuc).toBe('devam');
+    expect(r.durum.oyuncu.can).toBe(d0.oyuncu.can);
+    const kucukler = r.durum.canavarlar.filter((c) => c.bolunmusMu);
+    expect(kucukler.length).toBeGreaterThan(0);
+    for (const kb of kucukler) {
+      expect(kb.zaman).toBeGreaterThanOrEqual(r.durum.oyuncu.zaman);
+    }
+
+    // Merdivenden inince oyuncu zamanı 0'a sıfırlanır
+    r.durum.oyuncu.x = r.durum.harita.merdivenX;
+    r.durum.oyuncu.y = r.durum.harita.merdivenY;
+    const rIn = uygula(r.durum, { tur: 'merdiven_in', azikYe: false });
+    expect(rIn.ok).toBe(true);
+    expect(rIn.durum.oyuncu.zaman).toBe(0);
+  });
+
+  it('Ağ fırlatıldığında hedefi 5 tur Kök durumuna sokar', () => {
+    const d0 = yeniKosu(778, 'cengaver');
+    const ox = d0.oyuncu.x;
+    const oy = d0.oyuncu.y;
+    d0.harita.kareler[oy * d0.harita.genislik + (ox + 1)] = 'zemin';
+    d0.harita.kareler[oy * d0.harita.genislik + (ox + 2)] = 'zemin';
+    d0.canavarlar = [
+      {
+        id: 8802,
+        veriId: 'goblin',
+        ad: 'Goblin',
+        x: ox + 2,
+        y: oy,
+        can: 15,
+        enCokCan: 15,
+        hasar: 3,
+        zirh: 0,
+        isabet: 75,
+        kacinma: 0,
+        hiz: 100,
+        menzil: 1,
+        davranis: 'yakin',
+        maliyet: 1,
+        zaman: 200,
+        durum: 'uyanik',
+        sonBilinenX: ox,
+        sonBilinenY: oy,
+        gorusKayipTur: 0,
+        bossMu: false,
+        faz: 1,
+        hucumBekleme: 0,
+        bolunmusMu: false,
+        acikKalanTur: 0,
+        durumlar: [],
+      },
+    ];
+    d0.oyuncu.canta.push({ uid: 7010, veriId: 'ag', tur: 'tuketim', ad: 'Ağ', adet: 1, yukseltme: 0, nadirlik: 'siradan' });
+    const rAg = uygula(d0, { tur: 'esya_kullan', uid: 7010, x: ox + 2, y: oy });
+    expect(rAg.ok).toBe(true);
+    const g = rAg.durum.canavarlar.find((c) => c.id === 8802)!;
+    const kok = g.durumlar.find((d) => d.id === 'kok');
+    expect(kok?.sure).toBe(5);
+  });
+
   it('JSON kaydet-yükle döngüsü durumu kayıpsız korur', () => {
     const d0 = yeniKosu(99, 'cengaver');
     const json = JSON.stringify(d0);

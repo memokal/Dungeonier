@@ -112,6 +112,7 @@ export function kesfetHedefiBul(durum: OyunDurumu): { hedef: [number, number]; m
       if (!yurulebilirMi(kTur)) continue;
       if (kTur === 'tuzak_ok') continue;
       if (durum.ficilar.some((f) => !f.patladi && f.x === nx && f.y === ny)) continue;
+      if (durum.zeminEfektleri?.some((z) => z.x === nx && z.y === ny && (z.tur === 'zehir' || z.tur === 'alev'))) continue;
       if (h.goruluyor[nk] === 0) {
         if (!ilkBilinmeyen) ilkBilinmeyen = [cx, cy];
         continue;

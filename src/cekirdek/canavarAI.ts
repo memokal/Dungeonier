@@ -374,7 +374,7 @@ export function balyozFazDenetle(durum: OyunDurumu, boss: CanavarOrnek, olaylar:
       const nx = boss.x + dx;
       const ny = boss.y + dy;
       if (kareBostaMi(durum, nx, ny)) {
-        durum.canavarlar.push(canavarYarat(durum.sonrakiUid++, yanciId, durum.kat, nx, ny, durum.zar, true, true));
+        durum.canavarlar.push(canavarYarat(durum.sonrakiUid++, yanciId, durum.kat, nx, ny, durum.zar, true, true, durum.oyuncu.zaman + 100));
         eklenen++;
       }
     }

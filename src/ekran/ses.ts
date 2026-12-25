@@ -15,6 +15,13 @@ export type SesTuru =
   | 'kritik'
   | 'vurulma'
   | 'adim'
+  | 'adim_tas'
+  | 'adim_su'
+  | 'adim_camur'
+  | 'adim_metal'
+  | 'adim_buz'
+  | 'adim_bosluk'
+  | 'merdiven'
   | 'dugme'
   | 'iksir'
   | 'esya'
@@ -102,19 +109,189 @@ class SesMotoru {
         bitir(70);
         break;
       }
-      case 'adim': {
+      case 'adim':
+      case 'adim_tas': {
+        // Taş zemin: net bot darbesi + hafif taş pütürü
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(145 * perde, simdi);
+        osc.frequency.exponentialRampToValueAtTime(62, simdi + 0.05);
+        og.gain.setValueAtTime(0.22, simdi);
+        og.gain.exponentialRampToValueAtTime(0.001, simdi + 0.055);
+        osc.connect(og).connect(ana);
+        osc.start(simdi);
+        osc.stop(simdi + 0.06);
+
         const src = ctx.createBufferSource();
-        src.buffer = this.gurultuTamponu(ctx, 0.05);
+        src.buffer = this.gurultuTamponu(ctx, 0.055);
         const f = ctx.createBiquadFilter();
         f.type = 'bandpass';
-        f.frequency.setValueAtTime(260 * perde, simdi);
-        f.Q.value = 1.4;
+        f.frequency.setValueAtTime(520 * perde, simdi);
+        f.Q.value = 1.6;
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.14, simdi);
-        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.045);
+        g.gain.setValueAtTime(0.24, simdi);
+        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.05);
         src.connect(f).connect(g).connect(ana);
         src.start(simdi);
-        bitir(60);
+        bitir(75);
+        break;
+      }
+      case 'adim_su': {
+        // Sığ su: şıpırtı + damla tınısı
+        const src = ctx.createBufferSource();
+        src.buffer = this.gurultuTamponu(ctx, 0.11);
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(950 * perde, simdi);
+        f.frequency.exponentialRampToValueAtTime(2150, simdi + 0.095);
+        f.Q.value = 2.6;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.26, simdi);
+        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.105);
+        src.connect(f).connect(g).connect(ana);
+        src.start(simdi);
+
+        const damla = ctx.createOscillator();
+        const dg = ctx.createGain();
+        damla.type = 'sine';
+        damla.frequency.setValueAtTime(480 * perde, simdi + 0.015);
+        damla.frequency.exponentialRampToValueAtTime(860 * perde, simdi + 0.075);
+        dg.gain.setValueAtTime(0.14, simdi + 0.015);
+        dg.gain.exponentialRampToValueAtTime(0.001, simdi + 0.085);
+        damla.connect(dg).connect(ana);
+        damla.start(simdi + 0.015);
+        damla.stop(simdi + 0.09);
+        bitir(120);
+        break;
+      }
+      case 'adim_camur': {
+        // Bataklık: nemli çamur/yosun basışı
+        const src = ctx.createBufferSource();
+        src.buffer = this.gurultuTamponu(ctx, 0.09);
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(280 * perde, simdi);
+        f.frequency.exponentialRampToValueAtTime(560, simdi + 0.08);
+        f.Q.value = 2.8;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.26, simdi);
+        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.085);
+        src.connect(f).connect(g).connect(ana);
+        src.start(simdi);
+
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(125 * perde, simdi);
+        osc.frequency.exponentialRampToValueAtTime(75, simdi + 0.07);
+        og.gain.setValueAtTime(0.18, simdi);
+        og.gain.exponentialRampToValueAtTime(0.001, simdi + 0.075);
+        osc.connect(og).connect(ana);
+        osc.start(simdi);
+        osc.stop(simdi + 0.08);
+        bitir(105);
+        break;
+      }
+      case 'adim_metal': {
+        // Dökümhane: demir ızgara tıkırtısı + tok taban sesi
+        [1040, 1580].forEach((hz, idx) => {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(hz * perde, simdi + idx * 0.008);
+          osc.frequency.exponentialRampToValueAtTime(hz * 0.78, simdi + 0.07);
+          og.gain.setValueAtTime(0.1, simdi + idx * 0.008);
+          og.gain.exponentialRampToValueAtTime(0.001, simdi + 0.075);
+          osc.connect(og).connect(ana);
+          osc.start(simdi + idx * 0.008);
+          osc.stop(simdi + 0.08);
+        });
+        const tok = ctx.createOscillator();
+        const tg = ctx.createGain();
+        tok.type = 'sine';
+        tok.frequency.setValueAtTime(160 * perde, simdi);
+        tok.frequency.exponentialRampToValueAtTime(68, simdi + 0.055);
+        tg.gain.setValueAtTime(0.22, simdi);
+        tg.gain.exponentialRampToValueAtTime(0.001, simdi + 0.06);
+        tok.connect(tg).connect(ana);
+        tok.start(simdi);
+        tok.stop(simdi + 0.065);
+        bitir(95);
+        break;
+      }
+      case 'adim_buz': {
+        // Buz / kar: gevrek kıtırdama + ince kristal tını
+        const src = ctx.createBufferSource();
+        src.buffer = this.gurultuTamponu(ctx, 0.075);
+        const f = ctx.createBiquadFilter();
+        f.type = 'highpass';
+        f.frequency.setValueAtTime(1950 * perde, simdi);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.22, simdi);
+        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.07);
+        src.connect(f).connect(g).connect(ana);
+        src.start(simdi);
+
+        const kris = ctx.createOscillator();
+        const kg = ctx.createGain();
+        kris.type = 'sine';
+        kris.frequency.setValueAtTime(2400 * perde, simdi);
+        kris.frequency.exponentialRampToValueAtTime(1750, simdi + 0.05);
+        kg.gain.setValueAtTime(0.08, simdi);
+        kg.gain.exponentialRampToValueAtTime(0.001, simdi + 0.055);
+        kris.connect(kg).connect(ana);
+        kris.start(simdi);
+        kris.stop(simdi + 0.06);
+        bitir(90);
+        break;
+      }
+      case 'adim_bosluk': {
+        // Boşluk: yankılı taş adım (çift tıklama)
+        [0, 0.07].forEach((dt, idx) => {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime((idx === 0 ? 195 : 155) * perde, simdi + dt);
+          osc.frequency.exponentialRampToValueAtTime(85, simdi + dt + 0.065);
+          og.gain.setValueAtTime(idx === 0 ? 0.2 : 0.09, simdi + dt);
+          og.gain.exponentialRampToValueAtTime(0.001, simdi + dt + 0.07);
+          osc.connect(og).connect(ana);
+          osc.start(simdi + dt);
+          osc.stop(simdi + dt + 0.075);
+        });
+        bitir(160);
+        break;
+      }
+      case 'merdiven': {
+        // Taş merdivenden iniş: 4 alçalan ritmik adım sesi
+        [0, 0.115, 0.23, 0.35].forEach((dt, idx) => {
+          const t0 = simdi + dt;
+          const vol = 0.26 - idx * 0.04;
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime((225 - idx * 26) * perde, t0);
+          osc.frequency.exponentialRampToValueAtTime(75 - idx * 8, t0 + 0.07);
+          og.gain.setValueAtTime(vol, t0);
+          og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+          osc.connect(og).connect(ana);
+          osc.start(t0);
+          osc.stop(t0 + 0.085);
+
+          const src = ctx.createBufferSource();
+          src.buffer = this.gurultuTamponu(ctx, 0.06);
+          const f = ctx.createBiquadFilter();
+          f.type = 'bandpass';
+          f.frequency.setValueAtTime((540 - idx * 55) * perde, t0);
+          f.Q.value = 1.6;
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(vol * 0.85, t0);
+          ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055);
+          src.connect(f).connect(ng).connect(ana);
+          src.start(t0);
+        });
+        bitir(480);
         break;
       }
       case 'kilic':

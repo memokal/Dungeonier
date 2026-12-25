@@ -61,7 +61,8 @@ export function canavarYarat(
   y: number,
   zar: ZarDurumu,
   uyanikBasla = false,
-  bolunmusMu = false
+  bolunmusMu = false,
+  basZaman = 100
 ): CanavarOrnek {
   const k = katDengesi(kat);
   const v = canavarBul(veriId) ?? VERI.canavarlar[0];
@@ -86,7 +87,7 @@ export function canavarYarat(
     menzil: v.menzil,
     davranis: v.davranis,
     maliyet: v.maliyet,
-    zaman: 100,
+    zaman: basZaman,
     durum,
     sonBilinenX: x,
     sonBilinenY: y,

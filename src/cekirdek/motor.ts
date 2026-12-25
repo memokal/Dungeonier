@@ -216,7 +216,7 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     durum.gunluk.push({ metin, ton });
     if (durum.gunluk.length > 40) durum.gunluk.shift();
     durum.sonTurlar.push(`T${durum.tur}: ${metin}`);
-    if (durum.sonTurlar.length > 10) durum.sonTurlar.shift();
+    if (durum.sonTurlar.length > 16) durum.sonTurlar.shift();
   };
 
   const tpVer = (miktar: number) => {
@@ -271,7 +271,7 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
           !(o.x === nx && o.y === ny) &&
           !durum.canavarlar.some((d) => d.can > 0 && d.x === nx && d.y === ny)
         ) {
-          durum.canavarlar.push(canavarYarat(durum.sonrakiUid++, 'balcik', durum.kat, nx, ny, durum.zar, true, true));
+          durum.canavarlar.push(canavarYarat(durum.sonrakiUid++, 'balcik', durum.kat, nx, ny, durum.zar, true, true, o.zaman + 100));
           bol++;
         }
       }
@@ -411,7 +411,7 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     }
 
     olaylar.push({ tur: 'hasar', x: o.x, y: o.y, miktar: h, metin: `${kaynakAd} sana ${h} vurdu`, ton: 'danger' });
-    gunlukEkle(`${kaynakAd} sana ${h} vurdu`, 'danger');
+    gunlukEkle(`${kaynakAd} sana ${h} vurdu (Can: ${o.can}/${o.enCokCan})`, 'danger');
 
     // Karşılık aktifse geri vur
     if (o.karsilikTur > 0 && yakinMi && saldiran && saldiran.can > 0 && o.can > 0) {
@@ -772,6 +772,7 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     durum.kazanKalan = 2;
     o.x = yeni.harita.girisX;
     o.y = yeni.harita.girisY;
+    o.zaman = 0;
     o.oz = o.enCokOz;
     o.nefes = o.enCokNefes;
     o.ofke = 0;
@@ -1295,9 +1296,9 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
       const ty = secili ? eylem.y! : (durum.canavarlar.find((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 5 && gorunuyorMu(durum.harita, c.x, c.y))?.y ?? -1);
       if (tx < 0 || ty < 0) return { ok: false, hata: '5 karede hedef yok', durum: eskiDurum, olaylar: [] };
       const hedef = durum.canavarlar.find((c) => c.can > 0 && c.x === tx && c.y === ty);
-      if (hedef) durumEkle(hedef.durumlar, 'kok', 3);
-      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'ag', esyaId: 'ag', metin: hedef ? `Ağ → ${hedef.ad} 3 tur Kök oldu (yerine sabitlendi)!` : 'Ağ fırlattın', ton: 'good' });
-      if (hedef) gunlukEkle(`${hedef.ad} ağa yakalandı (3 tur Kök)`, 'good');
+      if (hedef) durumEkle(hedef.durumlar, 'kok', 5);
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'ag', esyaId: 'ag', metin: hedef ? `Ağ → ${hedef.ad} 5 tur Kök oldu (yerine sabitlendi)!` : 'Ağ fırlattın', ton: 'good' });
+      if (hedef) gunlukEkle(`${hedef.ad} ağa yakalandı (5 tur Kök)`, 'good');
     }
 
     e.adet--;

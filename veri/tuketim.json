@@ -23,7 +23,7 @@
   {"id":"bomba","tur":"firlatma","ad":"Bomba","en":"Bomb","agirlik":10,"fiyat":20,"aciklama":"Sonraki tur patlar: 1 kare yarıçapta Beceri Gücünün {a} katı fiziksel hasar; kırık duvarı yıkar, fıçıyı patlatır.","d":{"a":2.2},"etiket":["firlatma","alan"],"ref":[]},
   {"id":"yag_sisesi","tur":"firlatma","ad":"Yağ Şişesi","en":"Oil Flask","agirlik":10,"fiyat":12,"aciklama":"2 kare yarıçapa yağ döker.","d":{},"etiket":["firlatma","ates"],"ref":["yag"]},
   {"id":"su_kuresi","tur":"firlatma","ad":"Su Küresi","en":"Water Globe","agirlik":10,"fiyat":12,"aciklama":"2 kare yarıçapı sığ suya çevirir, alevi söndürür.","d":{},"etiket":["firlatma","yildirim","buz"],"ref":["su"]},
-  {"id":"ag","tur":"firlatma","ad":"Ağ","en":"Net","agirlik":9,"fiyat":15,"aciklama":"Hedefi {a} tur Kök yapar.","d":{"a":3},"etiket":["firlatma"],"ref":["kok"]},
+  {"id":"ag","tur":"firlatma","ad":"Ağ","en":"Net","agirlik":9,"fiyat":15,"aciklama":"Hedefi {a} tur Kök yapar.","d":{"a":5},"etiket":["firlatma"],"ref":["kok"]},
   {"id":"duman_topu","tur":"firlatma","ad":"Duman Topu","en":"Smoke Bomb","agirlik":9,"fiyat":15,"aciklama":"2 kare yarıçapta {a} tur duman.","d":{"a":5},"etiket":["firlatma","sinsi"],"ref":["duman"]},
   {"id":"kutsal_su","tur":"firlatma","ad":"Kutsal Su","en":"Holy Water","agirlik":7,"fiyat":18,"aciklama":"1 kare yarıçapta Beceri Gücünün {a} katı ışık hasarı.","d":{"a":1.4},"etiket":["firlatma","isik"],"ref":[]},
   {"id":"mancinik","tur":"firlatma","ad":"İtme Taşı","en":"Force Stone","agirlik":8,"fiyat":18,"aciklama":"Düştüğü yerin 2 kare çevresindekileri dışarı doğru 3 kare iter.","d":{},"etiket":["firlatma","itme"],"ref":[]}
