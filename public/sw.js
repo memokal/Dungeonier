@@ -1,6 +1,6 @@
 // Dungeonier Çevrimdışı PWA Service Worker
 // İlk yüklemede tüm oyunu önbelleğe alır; internet kapalıyken de tam ekran oynanır.
-const ONBELLEK = 'dungeonier-pwa-v5';
+const ONBELLEK = 'dungeonier-pwa-v6';
 const DOSYALAR = [
   './',
   './index.html',

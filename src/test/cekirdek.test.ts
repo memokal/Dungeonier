@@ -284,6 +284,86 @@ describe('Dungeonier Çekirdek Motoru (Aşama 1 + 2)', () => {
     expect(kok?.sure).toBe(5);
   });
 
+  it('Çağrı ve sınıf becerileri: İskelet Kaldır gerçek iskelet çağırıp dövüşür, Kurt kat değiştirince iyileşir, Tuzak/Kukla/Rün çalışır', () => {
+    // 1) Ölüçağıran: İskelet Kaldır gerçekten İskelet Hizmetkâr çağırır ve düşmana vurur!
+    const dOlu = yeniKosu(801, 'olucagiran');
+    const ox = dOlu.oyuncu.x;
+    const oy = dOlu.oyuncu.y;
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        dOlu.harita.kareler[(oy + dy) * dOlu.harita.genislik + (ox + dx)] = 'zemin';
+      }
+    }
+    dOlu.oyuncu.yetenekler['iskelet_kaldir'] = 1;
+    dOlu.oyuncu.ruh = 2;
+    dOlu.canavarlar = [
+      {
+        id: 9001,
+        veriId: 'goblin',
+        ad: 'Goblin',
+        x: ox + 2,
+        y: oy,
+        can: 30,
+        enCokCan: 30,
+        hasar: 2,
+        zirh: 0,
+        isabet: 70,
+        kacinma: 0,
+        hiz: 100,
+        menzil: 1,
+        davranis: 'yakin',
+        maliyet: 1,
+        zaman: 200,
+        durum: 'uyanik',
+        sonBilinenX: ox,
+        sonBilinenY: oy,
+        gorusKayipTur: 0,
+        bossMu: false,
+        faz: 1,
+        hucumBekleme: 0,
+        bolunmusMu: false,
+        acikKalanTur: 0,
+        durumlar: [],
+      },
+    ];
+    const rIsk = uygula(dOlu, { tur: 'beceri', yetenekId: 'iskelet_kaldir', x: ox + 1, y: oy });
+    expect(rIsk.ok).toBe(true);
+    expect(rIsk.durum.oyuncu.ruh).toBe(1);
+    expect(rIsk.durum.cagrilar?.length).toBe(1);
+    expect(rIsk.durum.cagrilar?.[0].tur).toBe('iskelet');
+    expect(rIsk.durum.cagrilar?.[0].x).toBe(ox + 1);
+    // Sonraki turda İskelet yanındaki Gobline vurup hasar verir!
+    const rTur = uygula(rIsk.durum, { tur: 'bekle' });
+    expect(rTur.ok).toBe(true);
+    expect(rTur.durum.canavarlar.find((c) => c.id === 9001)!.can).toBeLessThan(30);
+
+    // 2) Avcı: Kurt Yoldaş çağırır ve merdivenden inince Kurt iyileşip yeni kata gelir
+    const dAv = yeniKosu(802, 'avci');
+    dAv.oyuncu.yetenekler['yoldas_cagir'] = 1;
+    const rKurt = uygula(dAv, { tur: 'beceri', yetenekId: 'yoldas_cagir', x: dAv.oyuncu.x + 1, y: dAv.oyuncu.y });
+    expect(rKurt.ok).toBe(true);
+    expect(rKurt.durum.cagrilar?.some((cg) => cg.tur === 'kurt')).toBe(true);
+    rKurt.durum.cagrilar![0].can = 1;
+    rKurt.durum.oyuncu.x = rKurt.durum.harita.merdivenX;
+    rKurt.durum.oyuncu.y = rKurt.durum.harita.merdivenY;
+    const rKat2 = uygula(rKurt.durum, { tur: 'merdiven_in', azikYe: false });
+    expect(rKat2.ok).toBe(true);
+    expect(rKat2.durum.cagrilar?.length).toBe(1);
+    expect(rKat2.durum.cagrilar?.[0].can).toBe(rKat2.durum.cagrilar?.[0].enCokCan);
+
+    // 3) Gölge: Tuzak Kur ve Kukla Ustası çalışır
+    const dGol = yeniKosu(803, 'golge');
+    dGol.oyuncu.yetenekler['tuzak_kur'] = 1;
+    dGol.oyuncu.yetenekler['kukla_ustasi'] = 1;
+    dGol.oyuncu.oz = 20;
+    const rTuz = uygula(dGol, { tur: 'beceri', yetenekId: 'tuzak_kur', x: dGol.oyuncu.x, y: dGol.oyuncu.y });
+    expect(rTuz.ok).toBe(true);
+    expect(rTuz.durum.oyuncuTuzaklari?.length).toBe(1);
+    const rKuk = uygula(rTuz.durum, { tur: 'beceri', yetenekId: 'kukla_ustasi', x: dGol.oyuncu.x, y: dGol.oyuncu.y });
+    expect(rKuk.ok).toBe(true);
+    expect(rKuk.durum.cagrilar?.some((cg) => cg.tur === 'kukla')).toBe(true);
+  });
+
   it('JSON kaydet-yükle döngüsü durumu kayıpsız korur', () => {
     const d0 = yeniKosu(99, 'cengaver');
     const json = JSON.stringify(d0);

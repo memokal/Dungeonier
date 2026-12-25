@@ -1,21 +1,26 @@
-import type { CanavarOrnek, DurumEtki, OyunDurumu, OyunOlayi } from './durum';
+import type { CagriOrnek, CanavarOrnek, DurumEtki, OyunDurumu, OyunOlayi } from './durum';
 import { cizgiAcikMi, gorunuyorMu, kareAl, yurulebilirMi } from './gorus';
 import { VERI } from './veri';
-import { durumVarMi, oyuncuSayilari, vurusHesapla } from './vurus';
+import { durumVarMi, oyuncuSayilari, vurusHesapla, yetenekDegeri } from './vurus';
 import { mesafeChebyshev, yolBul } from './yol';
 import { zarOlasilik, zarTam } from './zar';
 import { canavarYarat } from './zindan';
 
 export interface CanavarYardimci {
   oyuncuyaHasarVer: (miktar: number, kaynakAd: string, isaretliMi: boolean, yakinMi: boolean, saldiran?: CanavarOrnek) => void;
+  canavaraHasarVer: (c: CanavarOrnek, miktar: number, sebep: string, element?: 'fiziksel' | 'ates' | 'buz' | 'yildirim' | 'zehir' | 'golge' | 'isik') => void;
   ficiPatlat: (ficiId: number) => void;
-  durumEkle: (liste: DurumEtki[], id: string, sure: number, yigin?: number) => void;
+  durumEkle: (liste: DurumEtki[], id: string, sure: number, yigin?: number, guc?: number) => void;
+  kuklaPatlat: (cagri: CagriOrnek) => void;
+  oyuncuTuzakTetikle: (c: CanavarOrnek) => void;
+  itmeYap?: (hedef: CanavarOrnek, kaynakX: number, kaynakY: number, mesafe: number) => void;
 }
 
-function kareBostaMi(durum: OyunDurumu, x: number, y: number, haricId = -1): boolean {
+function kareBostaMi(durum: OyunDurumu, x: number, y: number, haricId = -1, haricCagriId = -1): boolean {
   if (!yurulebilirMi(kareAl(durum.harita, x, y))) return false;
   if (durum.oyuncu.x === x && durum.oyuncu.y === y) return false;
   if (durum.canavarlar.some((c) => c.can > 0 && c.id !== haricId && c.x === x && c.y === y)) return false;
+  if ((durum.cagrilar ?? []).some((cg) => cg.can > 0 && cg.id !== haricCagriId && cg.x === x && cg.y === y)) return false;
   if (durum.ficilar.some((f) => !f.patladi && f.x === x && f.y === y)) return false;
   return true;
 }
@@ -28,7 +33,7 @@ export function canavarTurOyna(
 ): void {
   const o = durum.oyuncu;
 
-  // Tur başı: Yanma / Zehir tikleri ve süre azaltma
+  // Tur başı: Yanma / Zehir / Kanama / Ecel tikleri ve süre azaltma
   for (let i = c.durumlar.length - 1; i >= 0; i--) {
     const d = c.durumlar[i];
     if (d.id === 'yanma') {
@@ -39,13 +44,26 @@ export function canavarTurOyna(
       const h = Math.max(1, d.yigin * 2);
       c.can -= h;
       olaylar.push({ tur: 'hasar', x: c.x, y: c.y, miktar: h, element: 'zehir', efekt: 'zehir_tik', metin: `${c.ad} zehirden ${h} aldı`, ton: 'good' });
+    } else if (d.id === 'kanama') {
+      const h = Math.max(1, d.yigin);
+      c.can -= h;
+      olaylar.push({ tur: 'hasar', x: c.x, y: c.y, miktar: h, element: 'fiziksel', efekt: 'kanama_tik', metin: `${c.ad} kanıyor (${h})`, ton: 'warn' });
+      d.yigin = Math.max(0, d.yigin - 1);
+    } else if (d.id === 'ecel' && d.sure <= 1) {
+      const h = Math.max(6, Math.round(d.guc || 12));
+      c.can -= h;
+      olaylar.push({ tur: 'beceri', x: c.x, y: c.y, hedefX: c.x, hedefY: c.y, efekt: 'ecel_patla', miktar: h, metin: `ECEL patladı: ${c.ad} ${h} gölge hasarı aldı!`, ton: 'memory' });
     }
     d.sure--;
-    if (d.sure <= 0) c.durumlar.splice(i, 1);
+    if (d.sure <= 0 || (d.id === 'kanama' && d.yigin <= 0)) c.durumlar.splice(i, 1);
   }
   if (c.can <= 0) return;
 
   if (c.acikKalanTur > 0) c.acikKalanTur--;
+
+  const yavasCarpan = durumVarMi(c.durumlar, 'yavas') || durumVarMi(c.durumlar, 'usume') ? 1.45 : 1;
+  const hizAdim = Math.round(c.hiz * yavasCarpan);
+  const eylemAdim = Math.round(100 * yavasCarpan);
 
   // Sersem / Donmuş kontrolü (hiçbir şey yapamaz); Kök kontrolü (hareket edemez ama yakındaysa vurabilir!)
   const donmusMu = durumVarMi(c.durumlar, 'donmus');
@@ -54,10 +72,78 @@ export function canavarTurOyna(
     if (gorunuyorMu(durum.harita, c.x, c.y)) {
       olaylar.push({ tur: 'durum', x: c.x, y: c.y, efekt: donmusMu ? 'donmus' : 'sersem', metin: '' });
     }
-    c.zaman += 100;
+    c.zaman += eylemAdim;
     return;
   }
   const kokluMu = durumVarMi(c.durumlar, 'kok');
+
+  // Korku: canavar oyuncudan uzağa kaçar!
+  if (durumVarMi(c.durumlar, 'korku') && !kokluMu) {
+    const rx = c.x + Math.sign(c.x - o.x);
+    const ry = c.y + Math.sign(c.y - o.y);
+    const adaylar: [number, number][] = [
+      [rx, ry],
+      [rx, c.y],
+      [c.x, ry],
+    ];
+    for (const [nx, ny] of adaylar) {
+      if ((nx !== c.x || ny !== c.y) && kareBostaMi(durum, nx, ny, c.id)) {
+        const ex = c.x;
+        const ey = c.y;
+        c.x = nx;
+        c.y = ny;
+        if (gorunuyorMu(durum.harita, c.x, c.y)) {
+          olaylar.push({ tur: 'canavar_yuru', canavarId: c.id, x: ex, y: ey, hedefX: c.x, hedefY: c.y, metin: '' });
+        }
+        y.oyuncuTuzakTetikle(c);
+        break;
+      }
+    }
+    c.zaman += hizAdim;
+    return;
+  }
+
+  // Dost çağrı (Kukla / Golem / İskelet / Kurt) hedefleme: kışkırtan çağrı yakındaysa veya bir çağrı bitişikse ona saldır!
+  const canliCagrilar = (durum.cagrilar ?? []).filter((cg) => cg.can > 0);
+  const kiskirtan = canliCagrilar
+    .filter((cg) => cg.kiskirtirMi && mesafeChebyshev(c.x, c.y, cg.x, cg.y) <= 6)
+    .sort((a, b) => mesafeChebyshev(c.x, c.y, a.x, a.y) - mesafeChebyshev(c.x, c.y, b.x, b.y))[0];
+  const bitisikCagri = canliCagrilar.find((cg) => mesafeChebyshev(c.x, c.y, cg.x, cg.y) === 1);
+  const hedefCagri =
+    kiskirtan ??
+    (bitisikCagri && (mesafeChebyshev(c.x, c.y, o.x, o.y) > 1 || c.durum === 'uyanik') ? bitisikCagri : undefined);
+
+  if (hedefCagri && (c.durum === 'uyanik' || mesafeChebyshev(c.x, c.y, hedefCagri.x, hedefCagri.y) <= 5)) {
+    c.durum = 'uyanik';
+    const dCagri = mesafeChebyshev(c.x, c.y, hedefCagri.x, hedefCagri.y);
+    if (dCagri === 1) {
+      const zayifCarp = durumVarMi(c.durumlar, 'zayif') ? 0.75 : 1;
+      const vurH = Math.max(1, Math.round(c.hasar * zayifCarp));
+      hedefCagri.can = Math.max(0, hedefCagri.can - vurH);
+      olaylar.push({ tur: 'canavar_vur', canavarId: c.id, x: c.x, y: c.y, hedefX: hedefCagri.x, hedefY: hedefCagri.y, metin: '' });
+      olaylar.push({ tur: 'hasar', x: hedefCagri.x, y: hedefCagri.y, miktar: vurH, metin: `${c.ad}, ${hedefCagri.ad}'a ${vurH} vurdu`, ton: 'warn' });
+      if (hedefCagri.can <= 0) {
+        olaylar.push({ tur: 'cagri_oldu', cagriId: hedefCagri.id, x: hedefCagri.x, y: hedefCagri.y, metin: `${hedefCagri.ad} yıkıldı!`, ton: 'warn' });
+        if (hedefCagri.tur === 'kukla') y.kuklaPatlat(hedefCagri);
+      }
+      c.zaman += eylemAdim;
+      return;
+    } else if (!kokluMu && kiskirtan) {
+      const yol = yolBul(durum.harita, c.x, c.y, kiskirtan.x, kiskirtan.y, (x, y2) => !kareBostaMi(durum, x, y2, c.id, kiskirtan.id));
+      if (yol.length > 0 && kareBostaMi(durum, yol[0][0], yol[0][1], c.id)) {
+        const ex = c.x;
+        const ey = c.y;
+        c.x = yol[0][0];
+        c.y = yol[0][1];
+        if (gorunuyorMu(durum.harita, c.x, c.y)) {
+          olaylar.push({ tur: 'canavar_yuru', canavarId: c.id, x: ex, y: ey, hedefX: c.x, hedefY: c.y, metin: '' });
+        }
+        y.oyuncuTuzakTetikle(c);
+      }
+      c.zaman += hizAdim;
+      return;
+    }
+  }
 
   // Fark etme kontrolü (02-savas.md — Görünmezlik ve Gölge Sinsi dahil)
   const mesafe = mesafeChebyshev(c.x, c.y, o.x, o.y);
@@ -292,13 +378,18 @@ export function canavarTurOyna(
   // 6) Yakın saldırı
   if (mesafe === 1) {
     const s = oyuncuSayilari(durum);
+    const korCeza = durumVarMi(c.durumlar, 'korluk') ? 40 : 0;
+    const zayifCarp = durumVarMi(c.durumlar, 'zayif') ? 0.75 : 1;
+    const dumanBonus = durum.zeminEfektleri?.some((z) => z.tur === 'duman' && z.x === o.x && z.y === o.y)
+      ? yetenekDegeri(o, 'duman_perdesi', 'b') || 15
+      : 0;
     olaylar.push({ tur: 'canavar_vur', canavarId: c.id, x: c.x, y: c.y, hedefX: o.x, hedefY: o.y, metin: '' });
     const res = vurusHesapla(durum.zar, {
-      saldiranIsabet: c.isabet,
-      hedefKacinma: s.kacinma,
+      saldiranIsabet: Math.max(15, c.isabet - korCeza),
+      hedefKacinma: Math.min(75, s.kacinma + dumanBonus),
       kesinIsabet: false,
-      zarEnAz: Math.max(1, Math.floor(c.hasar * 0.8)),
-      zarEnCok: Math.max(1, Math.ceil(c.hasar * 1.2)),
+      zarEnAz: Math.max(1, Math.floor(c.hasar * 0.8 * zayifCarp)),
+      zarEnCok: Math.max(1, Math.ceil(c.hasar * 1.2 * zayifCarp)),
       artislar: 0,
       beceriCarpani: 1,
       kritikOlasilik: 0,
@@ -324,13 +415,13 @@ export function canavarTurOyna(
         c.y = ry;
       }
     }
-    c.zaman += 100;
+    c.zaman += eylemAdim;
     return;
   }
 
   // 7) A* ile hedefe yaklaş (köklüyse yerine sabitlenmiştir, yürüyemez!)
   if (kokluMu) {
-    c.zaman += c.hiz;
+    c.zaman += hizAdim;
     return;
   }
   const yol = yolBul(
@@ -341,6 +432,7 @@ export function canavarTurOyna(
     c.sonBilinenY,
     (x, y2) =>
       durum.canavarlar.some((d) => d.can > 0 && d.id !== c.id && d.x === x && d.y === y2) ||
+      (durum.cagrilar ?? []).some((cg) => cg.can > 0 && cg.x === x && cg.y === y2) ||
       durum.ficilar.some((f) => !f.patladi && f.x === x && f.y === y2)
   );
   if (yol.length > 0 && kareBostaMi(durum, yol[0][0], yol[0][1], c.id)) {
@@ -354,8 +446,118 @@ export function canavarTurOyna(
     if (kareAl(durum.harita, c.x, c.y) === 'kapi_kapali') {
       durum.harita.kareler[c.y * durum.harita.genislik + c.x] = 'kapi_acik';
     }
+    y.oyuncuTuzakTetikle(c);
   }
-  c.zaman += c.hiz;
+  c.zaman += hizAdim;
+}
+
+// DOST ÇAĞRI YAPAY ZEKÂSI (İskelet Hizmetkâr, Kemik Golem, Kurt, Kukla)
+export function cagriTurOyna(
+  durum: OyunDurumu,
+  cg: CagriOrnek,
+  olaylar: OyunOlayi[],
+  y: CanavarYardimci
+): void {
+  const o = durum.oyuncu;
+  if (cg.can <= 0) return;
+
+  if (cg.kalanTur > 0) {
+    cg.kalanTur--;
+    if (cg.kalanTur <= 0) {
+      cg.can = 0;
+      olaylar.push({ tur: 'cagri_oldu', cagriId: cg.id, x: cg.x, y: cg.y, metin: `${cg.ad} dağıldı`, ton: 'memory' });
+      if (cg.tur === 'kukla') y.kuklaPatlat(cg);
+      return;
+    }
+  }
+
+  // Kukla hareket etmez, düşmanları üstüne çeker
+  if (cg.tur === 'kukla' || cg.hiz <= 0) {
+    cg.zaman += 100;
+    return;
+  }
+
+  // Hedef seçimi: önce oyuncunun son vurduğu (Ölüm Emri), sonra en yakın canlı görünür düşman
+  const canlilar = durum.canavarlar.filter((c) => c.can > 0 && (gorunuyorMu(durum.harita, c.x, c.y) || mesafeChebyshev(cg.x, cg.y, c.x, c.y) <= 5));
+  let hedef: CanavarOrnek | undefined =
+    o.sonVurulanCanavarId !== undefined
+      ? canlilar.find((c) => c.id === o.sonVurulanCanavarId && mesafeChebyshev(cg.x, cg.y, c.x, c.y) <= 8)
+      : undefined;
+  if (!hedef && canlilar.length > 0) {
+    hedef = [...canlilar].sort((a, b) => mesafeChebyshev(cg.x, cg.y, a.x, a.y) - mesafeChebyshev(cg.x, cg.y, b.x, b.y))[0];
+  }
+
+  // Kurt %25 can altında yanındaki düşmandan oyuncuya çekilir
+  if (cg.tur === 'kurt' && cg.can / cg.enCokCan < 0.25 && hedef && mesafeChebyshev(cg.x, cg.y, hedef.x, hedef.y) === 1) {
+    const rx = cg.x + Math.sign(o.x - cg.x);
+    const ry = cg.y + Math.sign(o.y - cg.y);
+    if (kareBostaMi(durum, rx, ry, -1, cg.id)) {
+      const ex = cg.x;
+      const ey = cg.y;
+      cg.x = rx;
+      cg.y = ry;
+      olaylar.push({ tur: 'cagri_yuru', cagriId: cg.id, x: ex, y: ey, hedefX: cg.x, hedefY: cg.y, metin: '' });
+      cg.zaman += cg.hiz;
+      return;
+    }
+  }
+
+  // Hedef yanındaysa saldır!
+  if (hedef && mesafeChebyshev(cg.x, cg.y, hedef.x, hedef.y) === 1) {
+    let carp = 1;
+    if (o.sonVurulanCanavarId === hedef.id) {
+      carp += (yetenekDegeri(o, 'olum_emri', 'a') || 0) / 100;
+      carp += (yetenekDegeri(o, 'av_isareti', 'a') || 0) / 100;
+    }
+    if (cg.tur === 'kurt') carp += (yetenekDegeri(o, 'suru_bagi', 'a') || 0) / 100;
+    const h = Math.max(2, Math.round(cg.hasar * carp));
+    olaylar.push({
+      tur: 'cagri_vur',
+      cagriId: cg.id,
+      hedefCanavarId: hedef.id,
+      x: cg.x,
+      y: cg.y,
+      hedefX: hedef.x,
+      hedefY: hedef.y,
+      miktar: h,
+      efekt: cg.tur === 'golem' ? 'topuz' : 'kilic',
+      metin: `${cg.ad} → ${hedef.ad} (${h})`,
+      ton: 'good',
+    });
+    y.canavaraHasarVer(hedef, h, cg.ad, 'fiziksel');
+    if (cg.itmeMi && hedef.can > 0 && y.itmeYap) {
+      y.itmeYap(hedef, cg.x, cg.y, 1);
+    }
+    cg.zaman += cg.hiz;
+    return;
+  }
+
+  // Hedefe veya oyuncuya doğru 1 adım yürü
+  const gitX = hedef ? hedef.x : o.x;
+  const gitY = hedef ? hedef.y : o.y;
+  if (!hedef && mesafeChebyshev(cg.x, cg.y, o.x, o.y) <= 2) {
+    cg.zaman += cg.hiz;
+    return;
+  }
+  const yol = yolBul(
+    durum.harita,
+    cg.x,
+    cg.y,
+    gitX,
+    gitY,
+    (x, y2) => !kareBostaMi(durum, x, y2, hedef?.id ?? -1, cg.id)
+  );
+  if (yol.length > 0 && kareBostaMi(durum, yol[0][0], yol[0][1], -1, cg.id)) {
+    const ex = cg.x;
+    const ey = cg.y;
+    cg.x = yol[0][0];
+    cg.y = yol[0][1];
+    if (kareAl(durum.harita, cg.x, cg.y) === 'kapi_kapali') {
+      durum.harita.kareler[cg.y * durum.harita.genislik + cg.x] = 'kapi_acik';
+    }
+    olaylar.push({ tur: 'cagri_yuru', cagriId: cg.id, x: ex, y: ey, hedefX: cg.x, hedefY: cg.y, metin: '' });
+  }
+  cg.zaman += cg.hiz;
 }
 
 export function balyozFazDenetle(durum: OyunDurumu, boss: CanavarOrnek, olaylar: OyunOlayi[]): void {

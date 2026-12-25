@@ -612,7 +612,136 @@ export function pikselOzelKare(tur: 'tuccar' | 'kazan' | 'tuzak_ok' | 'tuzak_sok
   );
 }
 
-// 4) İKSİR SAĞ ALT KÖŞE DÜMDÜZ KONTRASTLI SEMBOLLER (yuvarlak çerçeve YOK!)
+// 4) DOST ÇAĞRI & OYUNCU TUZAK / RÜN GÖRSELLERİ (İskelet Hizmetkâr, Kemik Golem, Kurt, Kukla)
+export function pikselCagri(tur: 'iskelet' | 'golem' | 'kurt' | 'kukla'): string {
+  if (tur === 'iskelet') {
+    return al('cagri_iskelet', () =>
+      tuvalYap(32, 32, (p) => {
+        // Kafatası + mor-camgöbeği ölüçağıran gözleri
+        p(10, 3, 12, 10, S);
+        p(11, 4, 10, 8, '#ebe5d8');
+        p(12, 5, 8, 2, '#ffffff');
+        p(13, 7, 2, 2, '#9c6bff');
+        p(17, 7, 2, 2, '#9c6bff');
+        p(13, 10, 6, 2, '#2b2038');
+        // Kaburga & mor pelerin parçası
+        p(10, 13, 12, 11, S);
+        p(11, 14, 10, 9, '#cfc8b8');
+        p(12, 16, 8, 1, '#30243d');
+        p(12, 19, 8, 1, '#30243d');
+        // Kemik kılıç (sağ) & küçük kalkan (sol)
+        p(5, 14, 5, 8, S);
+        p(6, 15, 3, 6, '#5c4b7a');
+        p(7, 16, 1, 4, '#6be4ff');
+        p(23, 8, 3, 14, S);
+        p(24, 9, 1, 11, '#e8f4ff');
+        p(22, 18, 5, 2, '#cfa450');
+        // Bacaklar
+        p(11, 24, 3, 6, '#dcd5c7');
+        p(18, 24, 3, 6, '#dcd5c7');
+      })
+    );
+  }
+  if (tur === 'golem') {
+    return al('cagri_golem', () =>
+      tuvalYap(40, 40, (p) => {
+        // Dev Kemik Golem: geniş omuzlar, mor ruh çekirdeği, ağır kemik yumruklar
+        p(12, 4, 16, 11, S);
+        p(13, 5, 14, 9, '#e6dfd0');
+        p(15, 8, 3, 3, '#c87eff');
+        p(22, 8, 3, 3, '#c87eff');
+        p(7, 14, 26, 17, S);
+        p(8, 15, 24, 15, '#cfc6b6');
+        p(15, 18, 10, 8, '#381e54');
+        p(17, 20, 6, 4, '#d98eff');
+        p(19, 21, 2, 2, '#ffffff');
+        // Dev kollar
+        p(2, 15, 6, 15, S);
+        p(3, 16, 4, 13, '#ded7c8');
+        p(32, 15, 6, 15, S);
+        p(33, 16, 4, 13, '#ded7c8');
+        // Bacaklar
+        p(10, 31, 7, 7, S);
+        p(11, 32, 5, 5, '#cfc6b6');
+        p(23, 31, 7, 7, S);
+        p(24, 32, 5, 5, '#cfc6b6');
+      })
+    );
+  }
+  if (tur === 'kurt') {
+    return al('cagri_kurt', () =>
+      tuvalYap(32, 32, (p) => {
+        // Gümüş-gri Avcı Kurdu + parlak altın gözler
+        p(6, 13, 18, 10, S);
+        p(7, 14, 16, 8, '#8a94a8');
+        p(8, 14, 12, 4, '#b8c4d9');
+        // Kafa & sivri kulaklar
+        p(18, 7, 11, 10, S);
+        p(19, 8, 9, 8, '#9aa6ba');
+        p(19, 4, 3, 4, S);
+        p(20, 5, 1, 3, '#c7d3e8');
+        p(24, 4, 3, 4, S);
+        p(25, 5, 1, 3, '#c7d3e8');
+        p(25, 11, 2, 2, '#ffd470');
+        p(27, 14, 3, 2, '#222633');
+        // Kuyruk & bacaklar
+        p(3, 10, 4, 6, '#b8c4d9');
+        p(8, 23, 3, 6, '#6e788a');
+        p(13, 23, 3, 6, '#6e788a');
+        p(19, 23, 3, 6, '#6e788a');
+        p(23, 23, 3, 6, '#6e788a');
+      })
+    );
+  }
+  // Kukla (Tuzak / Yem Kuklası)
+  return al('cagri_kukla', () =>
+    tuvalYap(32, 32, (p) => {
+      p(14, 16, 4, 14, S);
+      p(15, 17, 2, 12, '#7d522d');
+      p(6, 14, 20, 4, S);
+      p(7, 15, 18, 2, '#9c6a3b');
+      p(10, 12, 12, 11, S);
+      p(11, 13, 10, 9, '#d6a45a');
+      p(13, 15, 6, 5, '#c9384e');
+      p(15, 17, 2, 1, '#ffe28a');
+      p(11, 4, 10, 9, S);
+      p(12, 5, 8, 7, '#e3bc78');
+      p(14, 8, 1, 1, S);
+      p(17, 8, 1, 1, S);
+    })
+  );
+}
+
+export function pikselOyuncuTuzak(tur: 'tuzak' | 'run'): string {
+  if (tur === 'tuzak') {
+    return al('oyuncu_tuzak', () =>
+      tuvalYap(32, 32, (p) => {
+        p(5, 11, 22, 11, S);
+        p(6, 12, 20, 9, '#5e6b82');
+        p(8, 13, 16, 7, '#1b202e');
+        p(8, 11, 3, 3, '#dce8fa');
+        p(14, 11, 4, 3, '#dce8fa');
+        p(21, 11, 3, 3, '#dce8fa');
+        p(8, 19, 3, 3, '#dce8fa');
+        p(14, 19, 4, 3, '#dce8fa');
+        p(21, 19, 3, 3, '#dce8fa');
+        p(14, 15, 4, 3, '#ff962e');
+      })
+    );
+  }
+  return al('oyuncu_run', () =>
+    tuvalYap(32, 32, (p) => {
+      p(6, 6, 20, 20, '#3a1b12');
+      p(7, 7, 18, 18, '#ff7b24');
+      p(9, 9, 14, 14, '#1a1118');
+      p(11, 11, 10, 10, '#ffd470');
+      p(13, 13, 6, 6, '#ff4d24');
+      p(15, 15, 2, 2, '#ffffff');
+    })
+  );
+}
+
+// 5) İKSİR SAĞ ALT KÖŞE DÜMDÜZ KONTRASTLI SEMBOLLER (yuvarlak çerçeve YOK!)
 export function iksirKoseSembolu(veriId: string): { sembol: string; renk: string } | null {
   switch (veriId) {
     case 'sifa':

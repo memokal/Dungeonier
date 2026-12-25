@@ -14,7 +14,7 @@ import { gorunuyorMu, kareAl } from '../cekirdek/gorus';
 import { baslikBul, zirhBul } from '../cekirdek/veri';
 import { durumVarMi, vurusOnizle } from '../cekirdek/vurus';
 import { ISKELET_NOKTALARI, OYUN_GORSEL, esyaSimgeYolu } from './gorselVeri';
-import { pikselBaslik, pikselCanavar, pikselOzelKare, pikselSilah, zirhKatmanUret, type ZirhGorunumTur } from './pikselCiz';
+import { pikselBaslik, pikselCagri, pikselCanavar, pikselOyuncuTuzak, pikselOzelKare, pikselSilah, zirhKatmanUret, type ZirhGorunumTur } from './pikselCiz';
 import { ses, type SesTuru } from './ses';
 
 interface IskeletNokta {
@@ -114,11 +114,21 @@ interface ZeminGorsel {
   kat: Container;
   x: number;
   y: number;
-  tur: 'zehir' | 'buz' | 'alev';
+  tur: 'zehir' | 'buz' | 'alev' | 'duman' | 'ok_yagmuru' | 'cember';
   aktif: boolean;
   alfa: number;
   faz: number;
   parcacikSayac: number;
+}
+
+interface SimsekEfekt {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  renk: number;
+  yas: number;
+  omur: number;
 }
 
 const T = 40;
@@ -271,6 +281,25 @@ export class HaritaCizici {
       durumSayac: number;
     }
   >();
+  private cagriGorunum = new Map<
+    number,
+    {
+      kat: Container;
+      sp: Sprite;
+      canCizim: Graphics;
+      adEtiket: Text;
+      tur: string;
+      x: number;
+      y: number;
+      olc: number;
+      yon: number;
+      atlamaX: number;
+      atlamaY: number;
+      saldiriSure: number;
+      adimSure: number;
+    }
+  >();
+  private simsekler: SimsekEfekt[] = [];
   private parcacikHavuzu: Parcacik[] = [];
   private yaziHavuzu: UcanYazi[] = [];
   private dinamikIsiklar: DinamikIsik[] = [];
@@ -416,6 +445,12 @@ export class HaritaCizici {
       ['ozel_kazan', pikselOzelKare('kazan')],
       ['ozel_tuzak_ok', pikselOzelKare('tuzak_ok')],
       ['ozel_tuzak_sokuk', pikselOzelKare('tuzak_sokuk')],
+      ['cagri_iskelet', pikselCagri('iskelet')],
+      ['cagri_golem', pikselCagri('golem')],
+      ['cagri_kurt', pikselCagri('kurt')],
+      ['cagri_kukla', pikselCagri('kukla')],
+      ['oyuncu_tuzak', pikselOyuncuTuzak('tuzak')],
+      ['oyuncu_run', pikselOyuncuTuzak('run')],
     ];
     for (const s of Object.keys(OYUN_GORSEL.kafa)) {
       anahtarlar.push([`kafa_${s}`, OYUN_GORSEL.kafa[s]]);
@@ -705,6 +740,11 @@ export class HaritaCizici {
         g.kat.destroy({ children: true });
       }
       this.canavarGorunum.clear();
+      for (const [, cgG] of this.cagriGorunum) {
+        this.varlikKat.removeChild(cgG.kat);
+        cgG.kat.destroy({ children: true });
+      }
+      this.cagriGorunum.clear();
       for (const [, zg] of this.zeminGorseller) {
         this.zeminEfektKat.removeChild(zg.kat);
         zg.kat.destroy({ children: true });
@@ -798,6 +838,93 @@ export class HaritaCizici {
         this.gecikmisFicilar.push(sp);
       } else {
         this.esyaKat.addChild(sp);
+      }
+    }
+    // Oyuncu tuzakları ve Patlama Rünleri
+    for (const tz of durum.oyuncuTuzaklari ?? []) {
+      if (durum.harita.goruluyor[tz.y * durum.harita.genislik + tz.x] === 0) continue;
+      const sp = new Sprite(tz.tur === 'run' ? this.dokular.oyuncu_run : this.dokular.oyuncu_tuzak);
+      sp.anchor.set(0.5);
+      sp.x = tz.x * T + 20;
+      sp.y = tz.y * T + 22;
+      sp.width = 28;
+      sp.height = 28;
+      this.esyaKat.addChild(sp);
+    }
+
+    // Dost Çağrılar (İskelet Hizmetkâr, Kemik Golem, Kurt Yoldaş, Kukla)
+    const canliCagriId = new Set((durum.cagrilar ?? []).filter((cg) => cg.can > 0).map((cg) => cg.id));
+    for (const [id, cgG] of this.cagriGorunum) {
+      if (!canliCagriId.has(id)) {
+        this.varlikKat.removeChild(cgG.kat);
+        cgG.kat.destroy({ children: true });
+        this.cagriGorunum.delete(id);
+      }
+    }
+    for (const cg of durum.cagrilar ?? []) {
+      if (cg.can <= 0) continue;
+      let cgG = this.cagriGorunum.get(cg.id);
+      if (!cgG) {
+        const kat = new Container();
+        const halka = new Graphics();
+        halka.ellipse(0, 0, cg.tur === 'golem' ? 18 : 13, 6).fill({ color: 0x6be4ff, alpha: 0.28 }).stroke({ color: 0x6be4ff, width: 1.2, alpha: 0.8 });
+        const dokuKey = `cagri_${cg.tur}`;
+        const sp = new Sprite(this.dokular[dokuKey] ?? this.dokular.cagri_iskelet);
+        sp.anchor.set(0.5, 0.96);
+        const olc = cg.tur === 'golem' ? 1.22 : 1.08;
+        sp.scale.set(olc);
+        const canCizim = new Graphics();
+        const tepeY = cg.tur === 'golem' ? -56 : -44;
+        const adEtiket = new Text({
+          text: cg.ad,
+          style: {
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            fontWeight: '800',
+            fontSize: 9,
+            fill: 0x7ef4ff,
+            stroke: { color: 0x05070e, width: 3 },
+          },
+        });
+        adEtiket.anchor.set(0.5, 1);
+        adEtiket.y = tepeY - 7;
+        kat.addChild(halka, sp, canCizim, adEtiket);
+        this.varlikKat.addChild(kat);
+        cgG = {
+          kat,
+          sp,
+          canCizim,
+          adEtiket,
+          tur: cg.tur,
+          x: cg.x * T + 20,
+          y: cg.y * T + 34,
+          olc,
+          yon: 1,
+          atlamaX: 0,
+          atlamaY: 0,
+          saldiriSure: 0,
+          adimSure: 0,
+        };
+        kat.x = cgG.x;
+        kat.y = cgG.y;
+        kat.zIndex = cgG.y;
+        this.cagriGorunum.set(cg.id, cgG);
+      }
+      const gorC = gorunuyorMu(durum.harita, cg.x, cg.y);
+      cgG.kat.visible = gorC;
+      if (!gorC) {
+        cgG.x = cg.x * T + 20;
+        cgG.y = cg.y * T + 34;
+        cgG.kat.x = cgG.x;
+        cgG.kat.y = cgG.y;
+      } else {
+        cgG.adEtiket.text = cg.kalanTur > 0 ? `${cg.ad} (${cg.kalanTur})` : cg.ad;
+        const barY = (cg.tur === 'golem' ? -56 : -44) - 5;
+        const w = cg.tur === 'golem' ? 42 : 32;
+        const oran = Math.max(0, Math.min(1, cg.can / Math.max(1, cg.enCokCan)));
+        cgG.canCizim.clear();
+        cgG.canCizim.rect(-w / 2 - 1, barY - 1, w + 2, 7).fill(0x06080f);
+        cgG.canCizim.rect(-w / 2, barY, w, 5).fill(0x20354a);
+        if (oran > 0) cgG.canCizim.rect(-w / 2, barY, Math.round(w * oran), 5).fill(0x4be8b0);
       }
     }
 
@@ -968,6 +1095,28 @@ export class HaritaCizici {
             .moveTo(6, 12).lineTo(18, 8).lineTo(28, 16)
             .moveTo(10, 28).lineTo(22, 22).lineTo(34, 30)
             .stroke({ color: 0xffffff, width: 1.2, alpha: 0.65 });
+          kat.addChild(bg);
+        } else if (z.tur === 'duman') {
+          const sis = new Sprite(this.dumanDoku);
+          sis.anchor.set(0.5);
+          sis.x = 20;
+          sis.y = 20;
+          sis.width = 48;
+          sis.height = 48;
+          sis.tint = 0x8ea0bd;
+          sis.alpha = 0.52;
+          kat.addChild(sis);
+        } else if (z.tur === 'ok_yagmuru') {
+          const bg = new Graphics()
+            .rect(2, 2, T - 4, T - 4)
+            .fill({ color: 0xf2be54, alpha: 0.16 })
+            .stroke({ color: 0xffe28a, width: 1.2, alpha: 0.65 });
+          kat.addChild(bg);
+        } else if (z.tur === 'cember') {
+          const bg = new Graphics()
+            .rect(1, 1, T - 2, T - 2)
+            .fill({ color: 0x6be4ff, alpha: 0.16 })
+            .stroke({ color: 0xf2be54, width: 1.4, alpha: 0.72 });
           kat.addChild(bg);
         } else {
           // Alev / kor tabakası
@@ -1182,6 +1331,20 @@ export class HaritaCizici {
       // Hedef nişangâh çerçevesi
       this.tehlikeCizim.rect(hx * T + 1, hy * T + 1, T - 2, T - 2).stroke({ color: renk, width: 2.5 });
       this.tehlikeCizim.circle(tx, ty, 6).stroke({ color: 0xffffff, width: 1.5, alpha: 0.85 });
+    }
+
+    // Bekleyen Meteor çarpma bölgesi (2 kare yarıçap uyarı!)
+    for (const m of durum.bekleyenMeteorlar ?? []) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const ax = m.x + dx;
+          const ay = m.y + dy;
+          if (kareAl(durum.harita, ax, ay) !== 'duvar') {
+            this.tehlikeCizim.rect(ax * T + 2, ay * T + 2, T - 4, T - 4).fill({ color: 0xff521b, alpha: 0.26 }).stroke({ color: 0xffb83d, width: 1.2, alpha: 0.8 });
+          }
+        }
+      }
+      this.tehlikeCizim.circle(m.x * T + 20, m.y * T + 20, 14).stroke({ color: 0xffe478, width: 2.5 });
     }
 
     // İşaretli tehlike kareleri (çapraz kırmızı tarama)
@@ -1680,6 +1843,55 @@ export class HaritaCizici {
         this.esyaToplamaEfekti(ox, oy, ol.esyaId, ol.etiket);
       } else if (ol.efekt === 'kapi_ac') {
         ses.cal('kapi', 2);
+      } else if (ol.tur === 'cagri_olustu') {
+        ses.cal(ol.efekt === 'kurt' ? 'cagri_kurt' : 'cagri_iskelet', 3);
+        const pal = ol.efekt === 'kurt' ? PALET.altin : ol.efekt === 'kukla' ? PALET.toz : [0xffffff, 0xd89eff, 0x8038c4, 0x2b1047];
+        this.isikEkle(ox, oy - 8, 120, ol.efekt === 'kurt' ? 0xf2be54 : 0xb56bff, 1.3, 0.45);
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * 6.28;
+          this.parcacikCikar({
+            bicim: i % 2 === 0 ? 'parilti' : 'kare',
+            x: ox + Math.cos(a) * 12,
+            y: oy + 6,
+            vx: Math.cos(a) * 24,
+            vy: -45 - Math.random() * 40,
+            omur: 0.55,
+            b: 7,
+            b2: 1.5,
+            renkler: pal,
+          });
+        }
+        this.sayiCikar(ox, oy - 16, ol.efekt === 'golem' ? 'KEMİK GOLEM!' : ol.efekt === 'kurt' ? 'KURT!' : ol.efekt === 'kukla' ? 'KUKLA!' : 'İSKELET!', 0x9cf7ff, true);
+      } else if (ol.tur === 'cagri_yuru' && ol.cagriId !== undefined) {
+        const cgG = this.cagriGorunum.get(ol.cagriId);
+        if (cgG) {
+          if (ol.hedefX !== undefined && ol.x !== undefined && ol.hedefX !== ol.x) cgG.yon = ol.hedefX > ol.x ? 1 : -1;
+          cgG.adimSure = 0.2;
+        }
+      } else if (ol.tur === 'cagri_vur' && ol.cagriId !== undefined) {
+        const cgG = this.cagriGorunum.get(ol.cagriId);
+        const aci = Math.atan2(hy - oy, hx - ox);
+        if (cgG) {
+          cgG.yon = hx >= ox ? 1 : -1;
+          cgG.saldiriSure = 0.25;
+          cgG.atlamaX = Math.cos(aci) * 12;
+          cgG.atlamaY = Math.sin(aci) * 12;
+        }
+        ses.cal(ol.efekt === 'topuz' ? 'topuz' : 'kilic', 2);
+        this.koniler.push({ tur: 'yay', x: ox + Math.cos(aci) * 14, y: oy + Math.sin(aci) * 14, aci, r: 24, renk: 0x7ef4ff, yas: 0, omur: 0.18, kal: 3 });
+      } else if (ol.tur === 'cagri_oldu') {
+        ses.cal('esya_agir', 2);
+        for (let i = 0; i < 14; i++) {
+          const a = Math.random() * 6.28;
+          this.parcacikCikar({ bicim: 'kare', x: ox, y: oy - 6, vx: Math.cos(a) * 85, vy: Math.sin(a) * 60 - 30, ay: 220, omur: 0.45, b: 4, b2: 1.5, renkler: [0xebe5d8, 0xcfc7b8, 0x8a7d6e, 0x382f27], isiyan: false });
+        }
+      } else if (ol.tur === 'tuzak' && (ol.efekt === 'tuzak_kur' || ol.efekt === 'run_ciz' || ol.efekt === 'oyuncu_tuzak')) {
+        ses.cal(ol.efekt === 'run_ciz' ? 'asa' : 'tuzak_sok', 2);
+        const pal = ol.efekt === 'run_ciz' ? PALET.ates : PALET.altin;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * 6.28;
+          this.parcacikCikar({ bicim: 'parilti', x: hx, y: hy, vx: Math.cos(a) * 42, vy: Math.sin(a) * 42, omur: 0.36, b: 6, b2: 1, renkler: pal });
+        }
       } else if (ol.tur === 'tuzak' && ol.efekt === 'tuzak_sok') {
         // Tüm sınıflarda temiz tuzak sökme animasyonu: hedefe eğilip mekanizmayı çözme + yay kıvılcımları!
         this.khYon = hx >= ox ? 1 : -1;
@@ -1880,8 +2092,25 @@ export class HaritaCizici {
                 isiyan: false,
               });
             }
+          } else if (ol.efekt === 'kanama_tik') {
+            ses.cal('kanama_tik', 1);
+            for (let i = 0; i < 7; i++) {
+              this.parcacikCikar({
+                bicim: 'kare',
+                x: ox + (Math.random() - 0.5) * 14,
+                y: oy - 12 - Math.random() * 10,
+                vx: (Math.random() - 0.5) * 28,
+                vy: 15 + Math.random() * 25,
+                ay: 180,
+                omur: 0.42,
+                b: 3.5,
+                b2: 2,
+                renkler: PALET.kan,
+                isiyan: false,
+              });
+            }
           }
-          this.sayiCikar(ox, oy, String(ol.miktar), ol.element === 'ates' ? 0xffb83d : ol.element === 'zehir' ? 0x9de03b : ol.element === 'yildirim' ? 0xffe46b : 0xffffff, false);
+          this.sayiCikar(ox, oy, String(ol.miktar), ol.element === 'ates' ? 0xffb83d : ol.element === 'zehir' ? 0x9de03b : ol.element === 'yildirim' ? 0xffe46b : ol.efekt === 'kanama_tik' ? 0xff5c78 : 0xffffff, false);
         }
       } else if (ol.tur === 'durum') {
         if (ol.efekt === 'sersem') {
@@ -1922,6 +2151,33 @@ export class HaritaCizici {
         this.organikBuzParcalama(hx, hy);
       } else if (ol.efekt === 'gaz') {
         this.zehirBulutu(hx, hy);
+      } else if (ol.efekt === 'yildirim') {
+        ses.cal('yildirim', 3);
+        this.simsekler.push({ x1: ox, y1: oy - 10, x2: hx, y2: hy - 10, renk: 0x9cf7ff, yas: 0, omur: 0.24 });
+        this.isikEkle(hx, hy - 8, 150, 0x9cf7ff, 1.5, 0.35);
+        for (let i = 0; i < 12; i++) {
+          const a = Math.random() * 6.28;
+          this.parcacikCikar({ bicim: 'parilti', x: hx, y: hy - 8, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95, omur: 0.28, b: 6, b2: 1, renkler: [0xffffff, 0x9cf7ff, 0xffe46b] });
+        }
+      } else if (ol.efekt === 'golge' || ol.efekt === 'ecel_patla') {
+        ses.cal(ol.efekt === 'ecel_patla' ? 'deprem' : 'asa', 3);
+        this.isikEkle(hx, hy - 8, 145, 0xb56bff, 1.4, 0.45);
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * 6.28;
+          this.parcacikCikar({ bicim: 'parilti', x: hx, y: hy - 6, vx: Math.cos(a) * 80, vy: Math.sin(a) * 80 - 15, omur: 0.45, b: 8, b2: 1, renkler: [0xffffff, 0xd89eff, 0x7b33c4, 0x260c42] });
+        }
+        if (ol.efekt === 'ecel_patla' && ol.miktar) this.sayiCikar(hx, hy - 14, `ECEL -${ol.miktar}!`, 0xd89eff, true);
+      } else if (ol.efekt === 'duman_perde') {
+        ses.cal('zehir', 1);
+        for (let i = 0; i < 22; i++) {
+          const a = Math.random() * 6.28;
+          this.parcacikCikar({ bicim: 'duman', x: hx + Math.cos(a) * 28, y: hy + Math.sin(a) * 28, vx: Math.cos(a) * 26, vy: -18 - Math.random() * 14, omur: 0.65, b: 14, b2: 26, alfa: 0.55, renkler: PALET.duman, isiyan: false });
+        }
+      } else if (ol.efekt === 'ok_yagmuru') {
+        ses.cal('yay', 3);
+        for (let i = 0; i < 16; i++) {
+          this.parcacikCikar({ bicim: 'kare', x: hx + (Math.random() - 0.5) * 120, y: hy - 90 - Math.random() * 50, vx: 12, vy: 280, omur: 0.38, b: 4, b2: 2, renkler: PALET.altin });
+        }
       } else if (ol.efekt === 'kalkan_darbesi') {
         this.khKip = 'savur';
         this.khKareZaman = 0;
@@ -2145,18 +2401,38 @@ export class HaritaCizici {
       this.khKol.tint = khTint;
       this.khCokmeSure = Math.max(0, this.khCokmeSure - dt);
       const egil = this.khCokmeSure > 0 ? Math.sin((this.khCokmeSure / 0.62) * Math.PI) : 0;
-      // Tuzak çözerken orantısız basılma yok: doğal öne eğilme + çalışan el titremesi!
-      this.khKol.y = cokmeAktif ? Math.sin(this.zaman * 30) * 2.4 + 2 : 0;
+      this.khKol.y = cokmeAktif ? Math.sin(this.zaman * 24) * 1.4 + 1 : 0;
       const nefes = this.khKip === 'dur' && !cokmeAktif ? 1 + Math.sin(this.zaman * 3.1) * 0.02 : 1;
       this.kahramanKat.x = this.khGorselX + this.khAtilmaX;
-      this.kahramanKat.y = this.khGorselY + this.khAtilmaY + egil * 2.5;
+      this.kahramanKat.y = this.khGorselY + this.khAtilmaY + egil * 2;
       this.kahramanKat.pivot.set(40, 74);
-      this.kahramanKat.rotation = cokmeAktif ? this.khYon * egil * 0.16 : 0;
+      this.kahramanKat.rotation = cokmeAktif ? this.khYon * egil * 0.12 : 0;
       this.kahramanKat.scale.set(this.khYon * 0.78, 0.78 * nefes);
       this.kahramanKat.zIndex = this.khGorselY;
       this.khGolge.x = this.khGorselX;
       this.khGolge.y = this.khGorselY - 1;
       this.khGolge.zIndex = this.khGorselY - 1;
+
+      // Dost Çağrılar (İskelet, Golem, Kurt, Kukla) yumuşak hareket & animasyon
+      for (const cg of this.sonDurum.cagrilar ?? []) {
+        const cgG = this.cagriGorunum.get(cg.id);
+        if (!cgG || !cgG.kat.visible) continue;
+        const tx = cg.x * T + 20;
+        const ty = cg.y * T + 34;
+        cgG.x += (tx - cgG.x) * Math.min(1, dt * 14);
+        cgG.y += (ty - cgG.y) * Math.min(1, dt * 14);
+        cgG.atlamaX *= Math.pow(0.002, dt);
+        cgG.atlamaY *= Math.pow(0.002, dt);
+        cgG.saldiriSure = Math.max(0, cgG.saldiriSure - dt);
+        cgG.adimSure = Math.max(0, cgG.adimSure - dt);
+        const zipla = cgG.adimSure > 0 ? Math.sin((cgG.adimSure / 0.2) * Math.PI) * 4.5 : 0;
+        const nefesC = cg.tur === 'kukla' ? 1 : 1 + Math.sin(this.zaman * 3.6 + cg.id) * 0.025;
+        cgG.kat.x = cgG.x + cgG.atlamaX;
+        cgG.kat.y = cgG.y + cgG.atlamaY;
+        cgG.kat.zIndex = cgG.y;
+        cgG.sp.y = -zipla;
+        cgG.sp.scale.set(cgG.yon * cgG.olc, cgG.olc * nefesC);
+      }
 
       // Canavar yumuşak hareket ve durum efektleri (görünmeyen canavarlar hep güncel karede sabit kalır)
       for (const c of this.sonDurum.canavarlar) {
@@ -2200,6 +2476,8 @@ export class HaritaCizici {
         g.efk.clear();
         const yaniyor = durumVarMi(c.durumlar, 'yanma');
         const zehirli = durumVarMi(c.durumlar, 'zehir');
+        const kanamali = durumVarMi(c.durumlar, 'kanama');
+        const lanetli = durumVarMi(c.durumlar, 'lanetli') || durumVarMi(c.durumlar, 'ecel');
         const donmus = durumVarMi(c.durumlar, 'donmus');
         const usuyor = durumVarMi(c.durumlar, 'usume');
         const koklu = durumVarMi(c.durumlar, 'kok');
@@ -2213,6 +2491,10 @@ export class HaritaCizici {
           g.sp.tint = Math.sin(this.zaman * 14 + c.id) > 0 ? 0xffb878 : 0xff9452;
         } else if (zehirli) {
           g.sp.tint = 0xa0ee62;
+        } else if (lanetli) {
+          g.sp.tint = 0xd29cff;
+        } else if (kanamali) {
+          g.sp.tint = 0xff9ea8;
         } else if (usuyor) {
           g.sp.tint = 0xb8ecff;
         } else if (c.bossMu && c.faz >= 2) {
@@ -2247,6 +2529,20 @@ export class HaritaCizici {
             const r = 2.8 * (1 - faz * 0.45);
             g.efk.circle(zx, zy, r).fill({ color: 0x9de03b, alpha: (1 - faz) * 0.88 }).stroke({ color: 0xeaff9a, width: 0.8, alpha: (1 - faz) * 0.9 });
           }
+        }
+        if (kanamali) {
+          // Damlaya damlaya akan kırmızı kan damlaları
+          for (let b = 0; b < 2; b++) {
+            const faz = (this.zaman * 1.6 + b * 0.5 + c.id * 0.2) % 1;
+            const bx = (b === 0 ? -6 : 6);
+            const by = -22 + faz * 20;
+            g.efk.circle(bx, by, 2.1).fill({ color: 0xe63244, alpha: (1 - faz) * 0.9 });
+          }
+        }
+        if (lanetli) {
+          // Mor lanet / Ecel halkası
+          const rL = 12 + Math.sin(this.zaman * 4 + c.id) * 1.5;
+          g.efk.ellipse(0, -4, rL, 5).stroke({ color: 0xc87eff, width: 1.5, alpha: 0.8 });
         }
         if (koklu) {
           // Ağa yakalanmış (Kök) düşmanın üstüne gerçek örülü halat ağı + 4 köşe ağırlığı çiz!
@@ -2465,13 +2761,36 @@ export class HaritaCizici {
       p.sprite.alpha = p.alfa * (1 - f * f);
     }
 
-    // Yönlü yay/koni efektleri + tuzak sökme ilerleme halkası
+    // Yönlü yay/koni efektleri + şimşekler + temiz noktalı tuzak sökme halkası (asla taşan arc çizgisi yok!)
     this.efektCizim.clear();
     if (this.khCokmeSure > 0) {
-      const iler = 1 - this.khCokmeSure / 0.62;
+      const iler = Math.max(0, Math.min(1, 1 - this.khCokmeSure / 0.62));
       const r = 13;
-      this.efektCizim.circle(this.khTuzakX, this.khTuzakY, r).stroke({ color: 0x1a2030, width: 3.5, alpha: 0.75 });
-      this.efektCizim.arc(this.khTuzakX, this.khTuzakY, r, -Math.PI / 2, -Math.PI / 2 + iler * Math.PI * 2).stroke({ color: 0xffe28a, width: 2.6, alpha: 0.95 });
+      const doluNokta = Math.ceil(iler * 12);
+      for (let k = 0; k < 12; k++) {
+        const a = -Math.PI / 2 + (k / 12) * Math.PI * 2;
+        const px = this.khTuzakX + Math.cos(a) * r;
+        const py = this.khTuzakY + Math.sin(a) * r;
+        this.efektCizim.circle(px, py, k < doluNokta ? 2.2 : 1.5).fill({
+          color: k < doluNokta ? 0xffe28a : 0x3b455e,
+          alpha: k < doluNokta ? 0.95 : 0.65,
+        });
+      }
+    }
+    for (let i = this.simsekler.length - 1; i >= 0; i--) {
+      const sm = this.simsekler[i];
+      sm.yas += dt;
+      if (sm.yas >= sm.omur) { this.simsekler.splice(i, 1); continue; }
+      const alfa = 1 - sm.yas / sm.omur;
+      const seg = 6;
+      this.efektCizim.moveTo(sm.x1, sm.y1);
+      for (let s = 1; s < seg; s++) {
+        const t = s / seg;
+        const jx = (Math.random() - 0.5) * 14;
+        const jy = (Math.random() - 0.5) * 14;
+        this.efektCizim.lineTo(sm.x1 + (sm.x2 - sm.x1) * t + jx, sm.y1 + (sm.y2 - sm.y1) * t + jy);
+      }
+      this.efektCizim.lineTo(sm.x2, sm.y2).stroke({ color: sm.renk, width: 2.6, alpha: alfa });
     }
     for (let i = this.koniler.length - 1; i >= 0; i--) {
       const h = this.koniler[i];

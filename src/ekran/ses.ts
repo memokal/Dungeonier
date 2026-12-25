@@ -36,7 +36,10 @@ export type SesTuru =
   | 'sise'
   | 'yanma_tik'
   | 'zehir_tik'
-  | 'sersem';
+  | 'kanama_tik'
+  | 'sersem'
+  | 'cagri_iskelet'
+  | 'cagri_kurt';
 
 class SesMotoru {
   private ctx: AudioContext | null = null;
@@ -773,6 +776,74 @@ class SesMotoru {
         osc.start(simdi);
         osc.stop(simdi + 0.23);
         bitir(240);
+        break;
+      }
+      case 'kanama_tik': {
+        // Kanama: keskin nemli çizik sesi
+        const src = ctx.createBufferSource();
+        src.buffer = this.gurultuTamponu(ctx, 0.09);
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(1450 * perde, simdi);
+        f.frequency.exponentialRampToValueAtTime(520, simdi + 0.08);
+        f.Q.value = 3;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.2, simdi);
+        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.085);
+        src.connect(f).connect(g).connect(ana);
+        src.start(simdi);
+        bitir(110);
+        break;
+      }
+      case 'cagri_iskelet': {
+        // Ölüçağıran çağrısı: yükselen gizemli akor + kemik tıkırtıları!
+        [196, 261, 329, 440].forEach((hz, i) => {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'triangle';
+          const t0 = simdi + i * 0.045;
+          osc.frequency.setValueAtTime(hz * perde, t0);
+          osc.frequency.exponentialRampToValueAtTime(hz * 1.18 * perde, t0 + 0.16);
+          og.gain.setValueAtTime(0.15, t0);
+          og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+          osc.connect(og).connect(ana);
+          osc.start(t0);
+          osc.stop(t0 + 0.19);
+        });
+        [1280, 1640, 1120].forEach((hz, i) => {
+          const clack = ctx.createOscillator();
+          const cg = ctx.createGain();
+          clack.type = 'square';
+          const t0 = simdi + 0.05 + i * 0.055;
+          clack.frequency.setValueAtTime(hz * perde, t0);
+          clack.frequency.exponentialRampToValueAtTime(hz * 0.45, t0 + 0.03);
+          cg.gain.setValueAtTime(0.08, t0);
+          cg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
+          clack.connect(cg).connect(ana);
+          clack.start(t0);
+          clack.stop(t0 + 0.04);
+        });
+        bitir(380);
+        break;
+      }
+      case 'cagri_kurt': {
+        // Kurt çağrısı: kısa güçlü uluma / çağrı sesi
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sawtooth';
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(640 * perde, simdi);
+        f.Q.value = 3.2;
+        osc.frequency.setValueAtTime(290 * perde, simdi);
+        osc.frequency.linearRampToValueAtTime(520 * perde, simdi + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(310 * perde, simdi + 0.34);
+        og.gain.setValueAtTime(0.22, simdi);
+        og.gain.exponentialRampToValueAtTime(0.001, simdi + 0.36);
+        osc.connect(f).connect(og).connect(ana);
+        osc.start(simdi);
+        osc.stop(simdi + 0.37);
+        bitir(400);
         break;
       }
     }

@@ -1,5 +1,5 @@
-import { balyozFazDenetle, canavarTurOyna } from './canavarAI';
-import type { CanavarOrnek, DurumEtki, EsyaOrnek, MotorSonuc, OyunDurumu, OyunOlayi, OyuncuEylem, YuvaTur } from './durum';
+import { balyozFazDenetle, cagriTurOyna, canavarTurOyna } from './canavarAI';
+import type { CagriOrnek, CanavarOrnek, DurumEtki, EsyaOrnek, MotorSonuc, OyunDurumu, OyunOlayi, OyuncuEylem, YuvaTur } from './durum';
 import { cizgiAcikMi, gorusGuncelle, gorunuyorMu, kareAl, kareKoy, yurulebilirMi } from './gorus';
 import { itmeUygula } from './itme';
 import {
@@ -150,6 +150,11 @@ export function yeniKosu(tohum: number, sinifId = 'cengaver', kokenId = 'insan')
     yerEsyalari: katSonuc.yerEsyalari,
     ficilar: katSonuc.ficilar,
     zeminEfektleri: [],
+    cagrilar: [],
+    oyuncuTuzaklari: [],
+    cesetler: [],
+    geciciDuvarlar: [],
+    bekleyenMeteorlar: [],
     dukkan: katSonuc.dukkan,
     kazanKalan: 2,
   };
@@ -209,8 +214,60 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
   }
 
   const durum = klonla(eskiDurum);
+  if (!durum.cagrilar) durum.cagrilar = [];
+  if (!durum.oyuncuTuzaklari) durum.oyuncuTuzaklari = [];
+  if (!durum.cesetler) durum.cesetler = [];
+  if (!durum.geciciDuvarlar) durum.geciciDuvarlar = [];
+  if (!durum.bekleyenMeteorlar) durum.bekleyenMeteorlar = [];
   const o = durum.oyuncu;
   const olaylar: OyunOlayi[] = [];
+
+  const zeminAlanEkle = (
+    cx: number,
+    cy: number,
+    yaricap: number,
+    tur: 'zehir' | 'buz' | 'alev' | 'duman' | 'ok_yagmuru' | 'cember',
+    sure: number,
+    hasar?: number
+  ) => {
+    if (!durum.zeminEfektleri) durum.zeminEfektleri = [];
+    for (let dy = -yaricap; dy <= yaricap; dy++) {
+      for (let dx = -yaricap; dx <= yaricap; dx++) {
+        const zx = cx + dx;
+        const zy = cy + dy;
+        const k = kareAl(durum.harita, zx, zy);
+        if (k === 'duvar' || k === 'sutun') continue;
+        const varOlan = durum.zeminEfektleri.find((z) => z.x === zx && z.y === zy && z.tur === tur);
+        if (varOlan) {
+          varOlan.kalanTur = Math.max(varOlan.kalanTur, sure);
+          if (hasar !== undefined) varOlan.hasar = Math.max(varOlan.hasar ?? 0, hasar);
+        } else {
+          durum.zeminEfektleri.push({ x: zx, y: zy, tur, kalanTur: sure, hasar });
+        }
+      }
+    }
+  };
+
+  const cagriBosKare = (tx: number, ty: number): [number, number] | null => {
+    const uygun = (x: number, y: number) =>
+      yurulebilirMi(kareAl(durum.harita, x, y)) &&
+      !(o.x === x && o.y === y) &&
+      !durum.canavarlar.some((c) => c.can > 0 && c.x === x && c.y === y) &&
+      !durum.cagrilar!.some((cg) => cg.can > 0 && cg.x === x && cg.y === y) &&
+      !durum.ficilar.some((f) => !f.patladi && f.x === x && f.y === y);
+    if (uygun(tx, ty)) return [tx, ty];
+    for (let r = 1; r <= 2; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (uygun(tx + dx, ty + dy)) return [tx + dx, ty + dy];
+        }
+      }
+    }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      if (uygun(o.x + dx, o.y + dy)) return [o.x + dx, o.y + dy];
+    }
+    return null;
+  };
 
   const gunlukEkle = (metin: string, ton: 'normal' | 'good' | 'warn' | 'danger' | 'memory' = 'normal') => {
     durum.gunluk.push({ metin, ton });
@@ -245,8 +302,67 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     c.can = 0;
     c.isaretli = undefined;
     durum.oldurulen++;
+    durum.cesetler!.push({ x: c.x, y: c.y, kalanTur: 10 });
     olaylar.push({ tur: 'oldu', x: c.x, y: c.y, metin: `${c.ad} yere serildi!`, ton: 'good' });
     gunlukEkle(`${c.ad} yere serildi`, 'good');
+
+    // Ecel altındayken ölürse Ecel beklemesini sıfırla!
+    if (durumVarMi(c.durumlar, 'ecel')) {
+      o.beceriBekleme['ecel'] = 0;
+    }
+    // Sağlam Kemik: öldürünce çağrılar iyileşir
+    const skYuzde = yetenekDegeri(o, 'saglam_kemik', 'a');
+    if (skYuzde > 0) {
+      for (const cg of durum.cagrilar!) {
+        if (cg.can > 0 && cg.can < cg.enCokCan) {
+          cg.can = Math.min(cg.enCokCan, cg.can + Math.max(1, Math.round(((cg.enCokCan - cg.can) * skYuzde) / 100)));
+        }
+      }
+    }
+    // Salgın: zehirli ölen düşman zehri 2 kareye yayar
+    if ((o.yetenekler['salgin'] ?? 0) > 0 && durumVarMi(c.durumlar, 'zehir')) {
+      zeminAlanEkle(c.x, c.y, 1, 'zehir', 2);
+      for (const dig of durum.canavarlar) {
+        if (dig.can > 0 && dig.id !== c.id && mesafeChebyshev(c.x, c.y, dig.x, dig.y) <= 2) {
+          durumEkle(dig.durumlar, 'zehir', 4, 2);
+        }
+      }
+    }
+    // Tutuşma: yanan ölen düşman patlar
+    const tut = yetenekDegeri(o, 'tutusma', 'a');
+    if (tut > 0 && durumVarMi(c.durumlar, 'yanma')) {
+      const th = Math.max(3, Math.round(oyuncuSayilari(durum).beceriGucu * tut));
+      olaylar.push({ tur: 'beceri', x: c.x, y: c.y, hedefX: c.x, hedefY: c.y, efekt: 'ates', metin: `Tutuşma patlaması (${th})!`, ton: 'warn' });
+      for (const dig of durum.canavarlar) {
+        if (dig.can > 0 && dig.id !== c.id && mesafeChebyshev(c.x, c.y, dig.x, dig.y) <= 1) {
+          canavaraHasarVer(dig, th, 'Tutuşma', 'ates');
+        }
+      }
+    }
+    // Ordunun Efendisi: %35 olasılıkla 12 turluk bedava iskelet kaldırır
+    if ((o.yetenekler['ordunun_efendisi'] ?? 0) > 0 && !c.bolunmusMu && zarOlasilik(durum.zar, 'savas', 35)) {
+      const bedavaSay = durum.cagrilar!.filter((cg) => cg.can > 0 && cg.yuvaMaliyeti === 0 && cg.tur === 'iskelet').length;
+      const yer = bedavaSay < 3 ? cagriBosKare(c.x, c.y) : null;
+      if (yer) {
+        const bg = oyuncuSayilari(durum).beceriGucu;
+        const isk: CagriOrnek = {
+          id: durum.sonrakiUid++,
+          tur: 'iskelet',
+          ad: 'İskelet Hizmetkâr',
+          x: yer[0],
+          y: yer[1],
+          can: Math.max(6, Math.round(bg * 1.5)),
+          enCokCan: Math.max(6, Math.round(bg * 1.5)),
+          hasar: Math.max(2, Math.round(bg * 0.4)),
+          hiz: 100,
+          zaman: o.zaman + 100,
+          kalanTur: 12,
+          yuvaMaliyeti: 0,
+        };
+        durum.cagrilar!.push(isk);
+        olaylar.push({ tur: 'cagri_olustu', cagriId: isk.id, x: isk.x, y: isk.y, efekt: 'iskelet', metin: 'Ölen düşman İskelet olarak kalktı!', ton: 'memory' });
+      }
+    }
 
     if (!c.bolunmusMu) {
       if (o.sinifId === 'olucagiran') o.ruh = Math.min(6, o.ruh + 1);
@@ -350,6 +466,52 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     }
     if (mesafeChebyshev(o.x, o.y, f.x, f.y) <= 1) {
       oyuncuyaHasarVer(Math.floor(hasar * 0.6), 'Barut fıçısı', false, false);
+    }
+  };
+
+  const kuklaPatlat = (cg: CagriOrnek) => {
+    const h = Math.max(5, cg.patlamaHasar ?? Math.round(oyuncuSayilari(durum).beceriGucu * 2));
+    olaylar.push({ tur: 'beceri', x: cg.x, y: cg.y, hedefX: cg.x, hedefY: cg.y, efekt: 'ates', metin: `Kukla patladı (${h} hasar)!`, ton: 'warn' });
+    gunlukEkle(`Kukla patladı (${h} alan hasarı)!`, 'warn');
+    for (const c of durum.canavarlar) {
+      if (c.can > 0 && mesafeChebyshev(c.x, c.y, cg.x, cg.y) <= 2) {
+        canavaraHasarVer(c, h, 'Kukla Patlaması', 'fiziksel');
+      }
+    }
+  };
+
+  const oyuncuTuzakTetikle = (c: CanavarOrnek) => {
+    if (c.can <= 0) return;
+    const idx = durum.oyuncuTuzaklari!.findIndex((t) => t.x === c.x && t.y === c.y);
+    if (idx < 0) return;
+    const [tz] = durum.oyuncuTuzaklari!.splice(idx, 1);
+    if (tz.tur === 'tuzak') {
+      olaylar.push({ tur: 'tuzak', x: tz.x, y: tz.y, hedefX: tz.x, hedefY: tz.y, efekt: 'oyuncu_tuzak', metin: `${c.ad} tuzağına yakalandı!`, ton: 'good' });
+      gunlukEkle(`${c.ad} tuzağına bastı (${tz.hasar} hasar, 2 tur Kök)!`, 'good');
+      durumEkle(c.durumlar, 'kok', 2);
+      canavaraHasarVer(c, tz.hasar, 'Tuzak', 'fiziksel');
+    } else {
+      // Patlama Rünü: 1 kare yarıçap ateş + Zincir Rün varsa 3 karedeki rünleri de patlat!
+      const patlatRun = (rx: number, ry: number, rh: number) => {
+        olaylar.push({ tur: 'beceri', x: rx, y: ry, hedefX: rx, hedefY: ry, efekt: 'ates', metin: `Patlama Rünü (${rh} ateş)!`, ton: 'warn' });
+        gunlukEkle(`Patlama Rünü patladı (${rh} hasar)!`, 'warn');
+        for (const d of durum.canavarlar) {
+          if (d.can > 0 && mesafeChebyshev(d.x, d.y, rx, ry) <= 1) {
+            durumEkle(d.durumlar, 'yanma', 3, 1, 2);
+            canavaraHasarVer(d, rh, 'Patlama Rünü', 'ates');
+          }
+        }
+      };
+      patlatRun(tz.x, tz.y, tz.hasar);
+      if ((o.yetenekler['zincir_run'] ?? 0) > 0) {
+        for (let i = durum.oyuncuTuzaklari!.length - 1; i >= 0; i--) {
+          const dig = durum.oyuncuTuzaklari![i];
+          if (dig.tur === 'run' && mesafeChebyshev(dig.x, dig.y, tz.x, tz.y) <= 3) {
+            durum.oyuncuTuzaklari!.splice(i, 1);
+            patlatRun(dig.x, dig.y, dig.hasar);
+          }
+        }
+      }
     }
   };
 
@@ -497,6 +659,7 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
         continue;
       }
       isabetOldu = true;
+      o.sonVurulanCanavarId = hedef.id;
       if (o.sinifId === 'cengaver') o.ofke = Math.min(10, o.ofke + 1);
       if (o.sinifId === 'runkar') o.runVurusSayac = (o.runVurusSayac + 1) % 4;
       if (o.zehirliAgizKalan > 0) {
@@ -768,11 +931,29 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     durum.yerEsyalari = yeni.yerEsyalari;
     durum.ficilar = yeni.ficilar;
     durum.zeminEfektleri = [];
+    durum.oyuncuTuzaklari = [];
+    durum.cesetler = [];
+    durum.geciciDuvarlar = [];
+    durum.bekleyenMeteorlar = [];
     durum.dukkan = yeni.dukkan;
     durum.kazanKalan = 2;
     o.x = yeni.harita.girisX;
     o.y = yeni.harita.girisY;
     o.zaman = 0;
+    o.safakKullanildi = false;
+    // Kurt yoldaşları kat değişince iyileşerek oyuncunun yanında gelir; diğer çağrılar kat sonunda dağılır
+    const kurtlar = durum.cagrilar!.filter((cg) => cg.can > 0 && cg.tur === 'kurt');
+    durum.cagrilar = [];
+    for (const krt of kurtlar) {
+      const yer = cagriBosKare(o.x, o.y);
+      if (yer) {
+        krt.x = yer[0];
+        krt.y = yer[1];
+        krt.can = krt.enCokCan;
+        krt.zaman = 100;
+        durum.cagrilar.push(krt);
+      }
+    }
     o.oz = o.enCokOz;
     o.nefes = o.enCokNefes;
     o.ofke = 0;
@@ -831,8 +1012,15 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
         silahlaVur(dusman, 1, undefined, sB?.aile.vurus ?? 1);
         harcananZaman = 100;
       } else {
+        // Kendi çağrının üstüne yürürsen yer değiştirirsin (asla koridor tıkamaz!)
+        const dost = durum.cagrilar!.find((cg) => cg.can > 0 && cg.x === eylem.x && cg.y === eylem.y);
         const ex = o.x;
         const ey = o.y;
+        if (dost) {
+          dost.x = ex;
+          dost.y = ey;
+          olaylar.push({ tur: 'cagri_yuru', cagriId: dost.id, x: eylem.x, y: eylem.y, hedefX: ex, hedefY: ey, metin: '' });
+        }
         o.x = eylem.x;
         o.y = eylem.y;
         if (kTur === 'kapi_kapali') {
@@ -967,7 +1155,40 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     if (!yv || sev <= 0) return { ok: false, hata: 'Bu beceri öğrenilmemiş', durum: eskiDurum, olaylar: [] };
     const bek = o.beceriBekleme[yv.id] ?? 0;
     if (bek > 0) return { ok: false, hata: `${bek} tur sonra hazır`, durum: eskiDurum, olaylar: [] };
-    if (o.oz < (yv.oz ?? 0)) return { ok: false, hata: `${(yv.oz ?? 0) - o.oz} Öz eksik`, durum: eskiDurum, olaylar: [] };
+    const cemberde = durum.zeminEfektleri?.some((z) => z.tur === 'cember' && z.x === o.x && z.y === o.y);
+    const ozBedel = cemberde ? Math.max(1, Math.ceil((yv.oz ?? 0) / 2)) : (yv.oz ?? 0);
+    if (o.oz < ozBedel) return { ok: false, hata: `${ozBedel - o.oz} Öz eksik`, durum: eskiDurum, olaylar: [] };
+
+    const bg = oyuncuSayilari(durum).beceriGucu * (cemberde ? 1.25 : 1);
+    const secilenDusman = (menzil: number) =>
+      (eylem.x !== undefined && eylem.y !== undefined
+        ? durum.canavarlar.find((c) => c.can > 0 && c.x === eylem.x && c.y === eylem.y && mesafeChebyshev(o.x, o.y, c.x, c.y) <= menzil)
+        : undefined) ??
+      durum.canavarlar.find((c) => c.can > 0 && c.id === eylem.canavarId && mesafeChebyshev(o.x, o.y, c.x, c.y) <= menzil) ??
+      durum.canavarlar
+        .filter((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= menzil && gorunuyorMu(durum.harita, c.x, c.y))
+        .sort((a, b) => mesafeChebyshev(o.x, o.y, a.x, a.y) - mesafeChebyshev(o.x, o.y, b.x, b.y))[0];
+
+    const cizgidekiler = (tx: number, ty: number, menzil: number): CanavarOrnek[] => {
+      const dx = tx - o.x;
+      const dy = ty - o.y;
+      const uzun = Math.hypot(dx, dy) || 1;
+      const ux = dx / uzun;
+      const uy = dy / uzun;
+      const vurulanlar: CanavarOrnek[] = [];
+      const gorulen = new Set<number>();
+      for (let adim = 1; adim <= menzil; adim++) {
+        const px = Math.round(o.x + ux * adim);
+        const py = Math.round(o.y + uy * adim);
+        if (!yurulebilirMi(kareAl(durum.harita, px, py))) break;
+        const c = durum.canavarlar.find((m) => m.can > 0 && m.x === px && m.y === py);
+        if (c && !gorulen.has(c.id)) {
+          gorulen.add(c.id);
+          vurulanlar.push(c);
+        }
+      }
+      return vurulanlar;
+    };
 
     if (yv.id === 'kalkan_darbesi') {
       const hedefler = durum.canavarlar.filter((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 1);
@@ -977,18 +1198,18 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
       const vurulacaklar = ykVar ? hedefler : [tek];
       const carpan = yetenekDegeri(o, 'kalkan_darbesi', 'a');
       const bonusYuzde = yetenekDegeri(o, 'kalkan_darbesi', 'b');
-      o.oz -= yv.oz ?? 4;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = Math.max(1, (yv.bekleme ?? 5) - (ykVar ? 2 : 0));
 
       for (const h of vurulacaklar) {
         olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: h.x, hedefY: h.y, efekt: 'kalkan_darbesi', metin: `Kalkan Darbesi → ${h.ad}!`, ton: 'warn' });
         const carpti = itmeUygula(durum, h, o.x, o.y, 1, olaylar, (c, m, sb) => canavaraHasarVer(c, m, sb), ficiPatlat);
         silahlaVur(h, carpan * (carpti ? 1 + bonusYuzde / 100 : 1));
-        if (h.can > 0) durumEkle(h.durumlar, 'sersem', h.bossMu ? 1 : 1);
+        if (h.can > 0) durumEkle(h.durumlar, 'sersem', 1);
       }
       harcananZaman = 100;
     } else if (yv.id === 'karsilik') {
-      o.oz -= yv.oz ?? 6;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 10;
       o.karsilikTur = 3;
       o.karsilikCarpan = yetenekDegeri(o, 'karsilik', 'a');
@@ -999,60 +1220,277 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     } else if (yv.id === 'savurus') {
       const hedefler = durum.canavarlar.filter((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 1);
       if (!hedefler.length) return { ok: false, hata: 'Yanında düşman yok', durum: eskiDurum, olaylar: [] };
-      o.oz -= yv.oz ?? 5;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 4;
       const carpan = yetenekDegeri(o, 'savurus', 'a') || 0.85;
       for (const h of hedefler) silahlaVur(h, carpan);
       harcananZaman = 100;
+    } else if (yv.id === 'hucum') {
+      const hedef = secilenDusman(4);
+      if (!hedef) return { ok: false, hata: '4 karede düşman yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 8;
+      const dx = Math.sign(hedef.x - o.x);
+      const dy = Math.sign(hedef.y - o.y);
+      const basX = o.x;
+      const basY = o.y;
+      for (let st = 0; st < 4; st++) {
+        const nx = o.x + dx;
+        const ny = o.y + dy;
+        if (nx === hedef.x && ny === hedef.y) break;
+        if (!yurulebilirMi(kareAl(durum.harita, nx, ny))) break;
+        if (durum.canavarlar.some((c) => c.can > 0 && c.x === nx && c.y === ny)) break;
+        o.x = nx;
+        o.y = ny;
+      }
+      olaylar.push({ tur: 'hamle', x: basX, y: basY, hedefX: o.x, hedefY: o.y, metin: 'Hücum!' });
+      silahlaVur(hedef, yetenekDegeri(o, 'hucum', 'a') || 1.2);
+      if (hedef.can > 0) durumEkle(hedef.durumlar, 'zirh_kirigi', 4);
+      harcananZaman = 100;
+    } else if (yv.id === 'deprem') {
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 15;
+      const ofke = o.ofke;
+      o.ofke = 0;
+      const carpan = 1 + ofke * (yetenekDegeri(o, 'deprem', 'a') || 0.12);
+      olaylar.push({ tur: 'boss_faz', x: o.x, y: o.y, efekt: 'deprem', metin: `DEPREM! (${ofke} Öfke harcandı)`, ton: 'warn' });
+      gunlukEkle(`Deprem yeri sarstı (×${carpan.toFixed(2)})!`, 'warn');
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          if (kareAl(durum.harita, o.x + dx, o.y + dy) === 'sutun') {
+            kareKoy(durum.harita, o.x + dx, o.y + dy, 'zemin');
+          }
+        }
+      }
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 2) {
+          silahlaVur(c, carpan);
+          if (c.can > 0) durumEkle(c.durumlar, 'sersem', 1);
+        }
+      }
+      harcananZaman = 100;
     } else if (yv.id === 'kan_akitan') {
-      const tek = durum.canavarlar.find((c) => c.can > 0 && (c.id === eylem.canavarId || mesafeChebyshev(o.x, o.y, c.x, c.y) <= 1));
-      if (!tek || mesafeChebyshev(o.x, o.y, tek.x, tek.y) > 1) return { ok: false, hata: 'Yanında düşman yok', durum: eskiDurum, olaylar: [] };
-      o.oz -= yv.oz ?? 3;
+      const tek = secilenDusman(1);
+      if (!tek) return { ok: false, hata: 'Yanında düşman yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 3;
       silahlaVur(tek, yetenekDegeri(o, 'kan_akitan', 'a') || 1.15);
-      if (tek.can > 0) durumEkle(tek.durumlar, 'zehir', 4, yetenekDegeri(o, 'kan_akitan', 'b') || 2);
+      if (tek.can > 0) durumEkle(tek.durumlar, 'kanama', 5, yetenekDegeri(o, 'kan_akitan', 'b') || 2);
+      harcananZaman = 100;
+    } else if (yv.id === 'savas_narasi') {
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 12;
+      const korkuTur = yetenekDegeri(o, 'savas_narasi', 'a') || 2;
+      const ofkeKaz = yetenekDegeri(o, 'savas_narasi', 'b') || 3;
+      o.ofke = Math.min(10, o.ofke + ofkeKaz);
+      let etk = 0;
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && !c.bossMu && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 4) {
+          durumEkle(c.durumlar, 'korku', korkuTur);
+          etk++;
+        }
+      }
+      olaylar.push({ tur: 'boss_faz', x: o.x, y: o.y, efekt: 'deprem', metin: `Savaş Narası! +${ofkeKaz} Öfke, ${etk} düşman korktu!`, ton: 'warn' });
+      gunlukEkle(`Savaş Narası (+${ofkeKaz} Öfke, ${etk} düşmana Korku)`, 'warn');
       harcananZaman = 100;
     } else if (yv.id === 'golge_adimi') {
-      const hedef = durum.canavarlar.find((c) => c.can > 0 && (c.id === eylem.canavarId || (mesafeChebyshev(o.x, o.y, c.x, c.y) <= 5 && gorunuyorMu(durum.harita, c.x, c.y))));
+      const hedef = secilenDusman(5);
       if (!hedef) return { ok: false, hata: '5 karede görünen düşman yok', durum: eskiDurum, olaylar: [] };
       const ax = hedef.x + Math.sign(hedef.x - o.x);
       const ay = hedef.y + Math.sign(hedef.y - o.y);
       const adaylar: [number, number][] = [[ax, ay], [hedef.x + 1, hedef.y], [hedef.x - 1, hedef.y], [hedef.x, hedef.y + 1], [hedef.x, hedef.y - 1]];
       const inis = adaylar.find(([px, py]) => yurulebilirMi(kareAl(durum.harita, px, py)) && !durum.canavarlar.some((d) => d.can > 0 && d.x === px && d.y === py));
       if (inis) { o.x = inis[0]; o.y = inis[1]; }
-      o.oz -= yv.oz ?? 5;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 7;
       silahlaVur(hedef, yetenekDegeri(o, 'golge_adimi', 'a') || 1.1);
       harcananZaman = 100;
     } else if (yv.id === 'zehirli_agiz') {
-      o.oz -= yv.oz ?? 4;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 8;
       o.zehirliAgizKalan = 5;
       olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'sifa', metin: 'Zehirli Ağız: sonraki 5 isabet zehir ekler!', ton: 'good' });
       gunlukEkle('Zehirli Ağız etkin (5 vuruş)', 'good');
       harcananZaman = 100;
+    } else if (yv.id === 'zehir_bulutu') {
+      const hedef = secilenDusman(5);
+      const tx = eylem.x ?? hedef?.x ?? o.x;
+      const ty = eylem.y ?? hedef?.y ?? o.y;
+      if (mesafeChebyshev(o.x, o.y, tx, ty) > 5) return { ok: false, hata: '5 kare menzil dışında', durum: eskiDurum, olaylar: [] };
+      const sure = yetenekDegeri(o, 'zehir_bulutu', 'a') || 3;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 10;
+      zeminAlanEkle(tx, ty, 2, 'zehir', sure);
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(c.x, c.y, tx, ty) <= 2) durumEkle(c.durumlar, 'zehir', 4, 2);
+      }
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'gaz', metin: `Zehir Bulutu (${sure} tur)!`, ton: 'good' });
+      gunlukEkle(`Zehir Bulutu yayıldı (${sure} tur)`, 'good');
+      harcananZaman = 100;
+    } else if (yv.id === 'tuzak_kur') {
+      const tx = eylem.x ?? o.x;
+      const ty = eylem.y ?? o.y;
+      if (mesafeChebyshev(o.x, o.y, tx, ty) > 3 || !yurulebilirMi(kareAl(durum.harita, tx, ty))) {
+        return { ok: false, hata: '3 kare içinde boş zemin seç', durum: eskiDurum, olaylar: [] };
+      }
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 4;
+      const sab = 1 + (yetenekDegeri(o, 'sabotaj', 'a') || 0) / 100;
+      const hasar = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'tuzak_kur', 'a') || 1.5) * sab));
+      const mevcutTuz = durum.oyuncuTuzaklari!.filter((t) => t.tur === 'tuzak');
+      if (mevcutTuz.length >= 3) {
+        const ilkIdx = durum.oyuncuTuzaklari!.findIndex((t) => t.tur === 'tuzak');
+        if (ilkIdx >= 0) durum.oyuncuTuzaklari!.splice(ilkIdx, 1);
+      }
+      durum.oyuncuTuzaklari!.push({ id: durum.sonrakiUid++, x: tx, y: ty, tur: 'tuzak', hasar });
+      olaylar.push({ tur: 'tuzak', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'tuzak_kur', metin: 'Tuzak kuruldu!', ton: 'good' });
+      gunlukEkle(`Tuzak kuruldu (${hasar} hasar, 2 tur Kök)`, 'good');
+      harcananZaman = 100;
+    } else if (yv.id === 'duman_perdesi') {
+      const sure = yetenekDegeri(o, 'duman_perdesi', 'a') || 3;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 10;
+      zeminAlanEkle(o.x, o.y, 2, 'duman', sure);
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: o.x, hedefY: o.y, efekt: 'duman_perde', metin: `Duman Perdesi (${sure} tur)!`, ton: 'memory' });
+      gunlukEkle(`Duman Perdesi açıldı (${sure} tur yüksek kaçınma)`, 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'kukla_ustasi') {
+      const tx = eylem.x ?? o.x + 1;
+      const ty = eylem.y ?? o.y;
+      if (mesafeChebyshev(o.x, o.y, tx, ty) > 5) return { ok: false, hata: '5 kare menzil dışında', durum: eskiDurum, olaylar: [] };
+      const yer = cagriBosKare(tx, ty);
+      if (!yer) return { ok: false, hata: 'Kukla koyacak boş kare yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 14;
+      const can = Math.max(8, Math.round((o.enCokCan * (yetenekDegeri(o, 'kukla_ustasi', 'a') || 30)) / 100));
+      const patH = Math.max(6, Math.round(bg * (yetenekDegeri(o, 'kukla_ustasi', 'b') || 2)));
+      const kukla: CagriOrnek = {
+        id: durum.sonrakiUid++,
+        tur: 'kukla',
+        ad: 'Kukla',
+        x: yer[0],
+        y: yer[1],
+        can,
+        enCokCan: can,
+        hasar: 0,
+        hiz: 0,
+        zaman: o.zaman + 100,
+        kalanTur: 6,
+        yuvaMaliyeti: 0,
+        kiskirtirMi: true,
+        patlamaHasar: patH,
+      };
+      durum.cagrilar!.push(kukla);
+      olaylar.push({ tur: 'cagri_olustu', cagriId: kukla.id, x: kukla.x, y: kukla.y, efekt: 'kukla', metin: `Kukla yerleştirildi (${can} Can, 6 tur)!`, ton: 'memory' });
+      gunlukEkle(`Kukla yerleştirildi — düşmanları üstüne çekiyor!`, 'memory');
+      harcananZaman = 100;
     } else if (yv.id === 'gozden_kaybol') {
-      o.oz -= yv.oz ?? 7;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 14;
       o.gorunmezTur = yetenekDegeri(o, 'gozden_kaybol', 'a') || 4;
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'duman_perde', metin: `${o.gorunmezTur} tur Görünmez oldun!`, ton: 'memory' });
       gunlukEkle(`${o.gorunmezTur} tur Görünmez oldun!`, 'memory');
       harcananZaman = 100;
     } else if (yv.id === 'delici_ok') {
-      const hedefler = durum.canavarlar.filter((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 7 && gorunuyorMu(durum.harita, c.x, c.y));
-      if (!hedefler.length) return { ok: false, hata: 'Menzilde düşman yok', durum: eskiDurum, olaylar: [] };
-      o.oz -= yv.oz ?? 4;
+      const hedef = secilenDusman(7);
+      const tx = eylem.x ?? hedef?.x;
+      const ty = eylem.y ?? hedef?.y;
+      if (tx === undefined || ty === undefined) return { ok: false, hata: 'Menzilde hedef yok', durum: eskiDurum, olaylar: [] };
+      const vurulanlar = cizgidekiler(tx, ty, 7);
+      const hedefler = vurulanlar.length > 0 ? vurulanlar : hedef ? [hedef] : [];
+      if (!hedefler.length) return { ok: false, hata: 'Çizgide düşman yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 4;
       const carpan = yetenekDegeri(o, 'delici_ok', 'a') || 1;
-      for (const h of hedefler.slice(0, 3)) silahlaVur(h, carpan);
+      for (const h of hedefler) silahlaVur(h, carpan);
+      harcananZaman = 100;
+    } else if (yv.id === 'bacak_atisi') {
+      const hedef = secilenDusman(7);
+      if (!hedef) return { ok: false, hata: '7 karede düşman yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 6;
+      const carpan = yetenekDegeri(o, 'bacak_atisi', 'a') || 0.9;
+      const yavasTur = yetenekDegeri(o, 'bacak_atisi', 'b') || 3;
+      silahlaVur(hedef, carpan);
+      if (hedef.can > 0) durumEkle(hedef.durumlar, 'yavas', yavasTur);
+      gunlukEkle(`${hedef.ad} ${yavasTur} tur Yavaşladı!`, 'good');
+      harcananZaman = 100;
+    } else if (yv.id === 'ok_yagmuru') {
+      const hedef = secilenDusman(7);
+      const tx = eylem.x ?? hedef?.x;
+      const ty = eylem.y ?? hedef?.y;
+      if (tx === undefined || ty === undefined) return { ok: false, hata: '7 karede hedef seç', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 14;
+      const s = oyuncuSayilari(durum);
+      const turHasar = Math.max(3, Math.round(((s.silahEnAz + s.silahEnCok) / 2) * (1 + s.silahArtis) * (yetenekDegeri(o, 'ok_yagmuru', 'a') || 0.65)));
+      zeminAlanEkle(tx, ty, 2, 'ok_yagmuru', 3, turHasar);
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(c.x, c.y, tx, ty) <= 2) canavaraHasarVer(c, turHasar, 'Ok Yağmuru', 'fiziksel');
+      }
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'ok_yagmuru', metin: 'Ok Yağmuru (3 tur)!', ton: 'warn' });
+      gunlukEkle(`Ok Yağmuru 3 tur boyunca alanı tarayacak!`, 'warn');
+      harcananZaman = 100;
+    } else if (yv.id === 'yoldas_cagir') {
+      const enCokKurt = (o.yetenekler['alfa'] ?? 0) > 0 ? 2 : 1;
+      const mevcutKurtlar = durum.cagrilar!.filter((cg) => cg.can > 0 && cg.tur === 'kurt');
+      const yer = cagriBosKare(eylem.x ?? o.x, eylem.y ?? o.y);
+      if (!yer) return { ok: false, hata: 'Kurt çağıracak boş kare yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 20;
+      if (mevcutKurtlar.length >= enCokKurt) {
+        const eskiId = mevcutKurtlar[0].id;
+        durum.cagrilar = durum.cagrilar!.filter((cg) => cg.id !== eskiId);
+      }
+      const vahsi = 1 + (yetenekDegeri(o, 'vahsi_bag', 'a') || 0) / 100;
+      const can = Math.max(10, Math.round(((o.enCokCan * (yetenekDegeri(o, 'yoldas_cagir', 'a') || 40)) / 100) * vahsi));
+      const hasar = Math.max(3, Math.round(bg * (yetenekDegeri(o, 'yoldas_cagir', 'b') || 0.4)));
+      const kurt: CagriOrnek = {
+        id: durum.sonrakiUid++,
+        tur: 'kurt',
+        ad: 'Kurt Yoldaş',
+        x: yer[0],
+        y: yer[1],
+        can,
+        enCokCan: can,
+        hasar,
+        hiz: 100,
+        zaman: o.zaman + 100,
+        kalanTur: -1,
+        yuvaMaliyeti: 1,
+        kiskirtirMi: (o.yetenekler['vahsi_bag'] ?? 0) > 0,
+      };
+      durum.cagrilar!.push(kurt);
+      olaylar.push({ tur: 'cagri_olustu', cagriId: kurt.id, x: kurt.x, y: kurt.y, efekt: 'kurt', metin: `Kurt Yoldaş çağrıldı (${can} Can, ${hasar} Hasar)!`, ton: 'good' });
+      gunlukEkle(`Kurt Yoldaş yanına geldi (${can} Can)!`, 'good');
+      harcananZaman = 100;
+    } else if (yv.id === 'saldir') {
+      const kurt = durum.cagrilar!.find((cg) => cg.can > 0 && cg.tur === 'kurt');
+      if (!kurt) return { ok: false, hata: 'Önce Kurt Yoldaş çağır', durum: eskiDurum, olaylar: [] };
+      const hedef = secilenDusman(6);
+      if (!hedef) return { ok: false, hata: '6 karede hedef düşman yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 6;
+      const inis = cagriBosKare(hedef.x, hedef.y);
+      const ex = kurt.x;
+      const ey = kurt.y;
+      if (inis && mesafeChebyshev(inis[0], inis[1], hedef.x, hedef.y) === 1) {
+        kurt.x = inis[0];
+        kurt.y = inis[1];
+      }
+      const h = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'saldir', 'a') || 1)));
+      olaylar.push({ tur: 'cagri_vur', cagriId: kurt.id, hedefCanavarId: hedef.id, x: ex, y: ey, hedefX: hedef.x, hedefY: hedef.y, miktar: h, efekt: 'kilic', metin: `Kurt → ${hedef.ad} (${h} + Kanama)!`, ton: 'good' });
+      canavaraHasarVer(hedef, h, 'Kurt Atılımı', 'fiziksel');
+      if (hedef.can > 0) durumEkle(hedef.durumlar, 'kanama', 5, 3);
       harcananZaman = 100;
     } else if (yv.id === 'geri_sicrayis') {
-      const hedef = durum.canavarlar.find((c) => c.can > 0 && gorunuyorMu(durum.harita, c.x, c.y));
+      const hedef = secilenDusman(7);
       if (!hedef) return { ok: false, hata: 'Görünen düşman yok', durum: eskiDurum, olaylar: [] };
-      o.oz -= yv.oz ?? 3;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 5;
       const dx = Math.sign(o.x - hedef.x);
       const dy = Math.sign(o.y - hedef.y);
-      for (let st = 0; st < 2; st++) {
+      for (let st = 0; st < 3; st++) {
         const nx = o.x + dx;
         const ny = o.y + dy;
         if (yurulebilirMi(kareAl(durum.harita, nx, ny)) && !durum.canavarlar.some((d) => d.can > 0 && d.x === nx && d.y === ny)) {
@@ -1061,20 +1499,25 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
       }
       silahlaVur(hedef, yetenekDegeri(o, 'geri_sicrayis', 'a') || 0.85);
       harcananZaman = 100;
+    } else if (yv.id === 'firtina_hizi') {
+      const sure = yetenekDegeri(o, 'firtina_hizi', 'a') || 3;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 12;
+      o.hizliTur = Math.max(o.hizliTur ?? 0, sure);
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'oz_iksir', metin: `Fırtına Hızı (${sure} tur Hızlı)!`, ton: 'memory' });
+      gunlukEkle(`Fırtına Hızı etkin (${sure} tur)!`, 'memory');
+      harcananZaman = 100;
     } else if (yv.id === 'ates_topu') {
-      const hedef =
-        (eylem.x !== undefined && eylem.y !== undefined ? durum.canavarlar.find((c) => c.can > 0 && c.x === eylem.x && c.y === eylem.y) : undefined) ??
-        durum.canavarlar.find((c) => c.can > 0 && c.id === eylem.canavarId) ??
-        durum.canavarlar.find((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 6 && gorunuyorMu(durum.harita, c.x, c.y));
+      const hedef = secilenDusman(6);
       const tx = eylem.x ?? hedef?.x;
       const ty = eylem.y ?? hedef?.y;
       if (tx === undefined || ty === undefined) return { ok: false, hata: 'Menzilde hedef yok', durum: eskiDurum, olaylar: [] };
-      const bg = oyuncuSayilari(durum).beceriGucu;
       const h = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'ates_topu', 'a') || 1.15)));
-      o.oz -= yv.oz ?? 5;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 3;
       if (o.sinifId === 'elementci') { o.yankiElement = 'ates'; o.yankiTur = 3; }
       olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'ates', esyaId: 'ates_i', metin: 'Ateş Topu!', ton: 'warn' });
+      zeminAlanEkle(tx, ty, 1, 'alev', 2);
       for (const f of durum.ficilar) if (!f.patladi && mesafeChebyshev(f.x, f.y, tx, ty) <= 1) ficiPatlat(f.id);
       for (const c of durum.canavarlar) {
         if (c.can > 0 && mesafeChebyshev(c.x, c.y, tx, ty) <= 1) {
@@ -1083,90 +1526,387 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
         }
       }
       harcananZaman = 100;
+    } else if (yv.id === 'alev_duvari') {
+      const hedef = secilenDusman(5);
+      const tx = eylem.x ?? hedef?.x ?? o.x + 2;
+      const ty = eylem.y ?? hedef?.y ?? o.y;
+      const sure = yetenekDegeri(o, 'alev_duvari', 'a') || 4;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 9;
+      if (o.sinifId === 'elementci') { o.yankiElement = 'ates'; o.yankiTur = 3; }
+      const yatay = Math.abs(tx - o.x) < Math.abs(ty - o.y);
+      for (let k = -2; k <= 2; k++) {
+        const zx = yatay ? tx + k : tx;
+        const zy = yatay ? ty : ty + k;
+        zeminAlanEkle(zx, zy, 0, 'alev', sure);
+        for (const c of durum.canavarlar) {
+          if (c.can > 0 && c.x === zx && c.y === zy) {
+            durumEkle(c.durumlar, 'yanma', 3, 1, Math.max(2, Math.round(bg * 0.35)));
+            canavaraHasarVer(c, Math.max(3, Math.round(bg * 0.6)), 'Alev Duvarı', 'ates');
+          }
+        }
+      }
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'ates', metin: `Alev Duvarı (${sure} tur)!`, ton: 'warn' });
+      gunlukEkle(`5 karelik Alev Duvarı yükseldi (${sure} tur)!`, 'warn');
+      harcananZaman = 100;
+    } else if (yv.id === 'meteor') {
+      const hedef = secilenDusman(7);
+      const tx = eylem.x ?? hedef?.x;
+      const ty = eylem.y ?? hedef?.y;
+      if (tx === undefined || ty === undefined) return { ok: false, hata: '7 karede hedef seç', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 16;
+      if (o.sinifId === 'elementci') { o.yankiElement = 'ates'; o.yankiTur = 3; }
+      durum.bekleyenMeteorlar!.push({ x: tx, y: ty, hasar: Math.max(10, Math.round(bg * (yetenekDegeri(o, 'meteor', 'a') || 3))), kalanTur: 2 });
+      olaylar.push({ tur: 'bilgi', x: tx, y: ty, metin: 'Meteor işaretlendi — sonraki tur düşecek!', ton: 'danger' });
+      gunlukEkle('Gökyüzünden dev Meteor iniyor (1 tur)!', 'danger');
+      harcananZaman = 100;
     } else if (yv.id === 'buz_oku') {
-      const hedef =
-        (eylem.x !== undefined && eylem.y !== undefined ? durum.canavarlar.find((c) => c.can > 0 && c.x === eylem.x && c.y === eylem.y) : undefined) ??
-        durum.canavarlar.find((c) => c.can > 0 && c.id === eylem.canavarId) ??
-        durum.canavarlar.find((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 7 && gorunuyorMu(durum.harita, c.x, c.y));
+      const hedef = secilenDusman(7);
       if (!hedef) return { ok: false, hata: 'Menzilde düşman yok', durum: eskiDurum, olaylar: [] };
-      const bg = oyuncuSayilari(durum).beceriGucu;
       const h = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'buz_oku', 'a') || 1.1)));
-      o.oz -= yv.oz ?? 4;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 2;
       if (o.sinifId === 'elementci') { o.yankiElement = 'buz'; o.yankiTur = 3; }
       olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: hedef.x, hedefY: hedef.y, efekt: 'buz', esyaId: 'buz_i', metin: `Buz Oku → ${hedef.ad}!`, ton: 'memory' });
       durumEkle(hedef.durumlar, 'donmus', hedef.bossMu ? 1 : 2);
       canavaraHasarVer(hedef, h, 'Buz Oku', 'buz');
       harcananZaman = 100;
+    } else if (yv.id === 'mutlak_sifir') {
+      const sure = yetenekDegeri(o, 'mutlak_sifir', 'a') || 3;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 18;
+      if (o.sinifId === 'elementci') { o.yankiElement = 'buz'; o.yankiTur = 3; }
+      zeminAlanEkle(o.x, o.y, 2, 'buz', 4);
+      let donan = 0;
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 4) {
+          durumEkle(c.durumlar, 'donmus', c.bossMu ? 1 : sure);
+          donan++;
+        }
+      }
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: o.x, hedefY: o.y, efekt: 'buz', metin: `MUTLAK SIFIR! ${donan} düşman dondu!`, ton: 'memory' });
+      gunlukEkle(`Mutlak Sıfır: ${donan} düşman dondu!`, 'memory');
+      harcananZaman = 100;
     } else if (yv.id === 'zincir_yildirim') {
       const hedefler = durum.canavarlar.filter((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 6 && gorunuyorMu(durum.harita, c.x, c.y));
       if (!hedefler.length) return { ok: false, hata: 'Menzilde düşman yok', durum: eskiDurum, olaylar: [] };
-      const bg = oyuncuSayilari(durum).beceriGucu;
-      o.oz -= yv.oz ?? 5;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 3;
       if (o.sinifId === 'elementci') { o.yankiElement = 'yildirim'; o.yankiTur = 3; }
       const sekme = 1 + (yetenekDegeri(o, 'zincir_yildirim', 'b') || 2);
       let carpan = yetenekDegeri(o, 'zincir_yildirim', 'a') || 1.05;
+      let oncX = o.x;
+      let oncY = o.y;
       for (const h of hedefler.slice(0, sekme)) {
+        olaylar.push({ tur: 'beceri', x: oncX, y: oncY, hedefX: h.x, hedefY: h.y, efekt: 'yildirim', metin: '' });
         canavaraHasarVer(h, Math.max(3, Math.round(bg * carpan)), 'Zincir Yıldırım', 'yildirim');
+        oncX = h.x;
+        oncY = h.y;
         carpan *= 0.8;
       }
       harcananZaman = 100;
+    } else if (yv.id === 'simsek_adimi') {
+      const menz = yetenekDegeri(o, 'simsek_adimi', 'a') || 4;
+      const tx = eylem.x ?? o.x;
+      const ty = eylem.y ?? o.y;
+      if (
+        mesafeChebyshev(o.x, o.y, tx, ty) > menz ||
+        !yurulebilirMi(kareAl(durum.harita, tx, ty)) ||
+        durum.canavarlar.some((c) => c.can > 0 && c.x === tx && c.y === ty)
+      ) {
+        return { ok: false, hata: `${menz} kare içinde boş zemin seç`, durum: eskiDurum, olaylar: [] };
+      }
+      const ex = o.x;
+      const ey = o.y;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 8;
+      if (o.sinifId === 'elementci') { o.yankiElement = 'yildirim'; o.yankiTur = 3; }
+      o.x = tx;
+      o.y = ty;
+      const patH = Math.max(3, Math.round(bg * 0.6));
+      olaylar.push({ tur: 'beceri', x: ex, y: ey, hedefX: tx, hedefY: ty, efekt: 'yildirim', metin: 'Şimşek Adımı!', ton: 'memory' });
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(c.x, c.y, ex, ey) <= 1) canavaraHasarVer(c, patH, 'Şimşek Adımı', 'yildirim');
+      }
+      yerdenTopla();
+      harcananZaman = 100;
+    } else if (yv.id === 'firtina_kalbi') {
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 18;
+      o.firtinaTur = 6;
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: o.x, hedefY: o.y, efekt: 'yildirim', metin: 'Fırtına Kalbi (6 tur yıldırım yağmuru)!', ton: 'memory' });
+      gunlukEkle('Fırtına Kalbi 6 tur boyunca düşmanlara yıldırım indirecek!', 'memory');
+      harcananZaman = 100;
     } else if (yv.id === 'buz_zirhi' || yv.id === 'kutsal_kalkan') {
-      const bg = oyuncuSayilari(durum).beceriGucu;
-      const kalk = Math.max(4, Math.round(bg * (yetenekDegeri(o, yv.id, 'a') || 2)));
-      o.oz -= yv.oz ?? 6;
+      const inanc = 1 + (yetenekDegeri(o, 'inanc', 'a') || 0) / 100;
+      const kalk = Math.max(4, Math.round(bg * (yetenekDegeri(o, yv.id, 'a') || 2) * inanc));
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 10;
       o.kalkan += kalk;
       if (yv.id === 'kutsal_kalkan') o.durumlar = [];
-      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'sifa', metin: `${yv.ad}: +${kalk} Kalkan!`, ton: 'memory' });
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'oz_iksir', metin: `${yv.ad}: +${kalk} Kalkan!`, ton: 'memory' });
       gunlukEkle(`${yv.ad} (+${kalk} Kalkan)`, 'memory');
       harcananZaman = 100;
-    } else if (yv.id === 'kemik_mizrak') {
-      const hedefler = durum.canavarlar.filter((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 6 && gorunuyorMu(durum.harita, c.x, c.y));
-      if (!hedefler.length) return { ok: false, hata: 'Menzilde düşman yok', durum: eskiDurum, olaylar: [] };
-      const bg = oyuncuSayilari(durum).beceriGucu;
-      const h = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'kemik_mizrak', 'a') || 1)));
-      o.oz -= yv.oz ?? 4;
+    } else if (yv.id === 'iskelet_kaldir') {
+      if (o.ruh < 1) return { ok: false, hata: '1 Ruh gerekiyor (düşman öldür)', durum: eskiDurum, olaylar: [] };
+      const sinir = 3 + (yetenekDegeri(o, 'ordunun_efendisi', 'a') || 0);
+      const mevcutYuva = durum.cagrilar!.filter((cg) => cg.can > 0).reduce((t, cg) => t + cg.yuvaMaliyeti, 0);
+      if (mevcutYuva + 1 > sinir) return { ok: false, hata: `Çağrı sınırı dolu (${mevcutYuva}/${sinir})`, durum: eskiDurum, olaylar: [] };
+      const yer = cagriBosKare(eylem.x ?? o.x, eylem.y ?? o.y);
+      if (!yer) return { ok: false, hata: 'İskelet kaldıracak boş kare yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.ruh -= 1;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 3;
-      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: hedefler[0].x, hedefY: hedefler[0].y, efekt: 'bicak', esyaId: 'mizrak_1', metin: 'Kemik Mızrak!', ton: 'memory' });
-      for (const c of hedefler.slice(0, 2)) canavaraHasarVer(c, h, 'Kemik Mızrak', 'fiziksel');
+      const skBonus = 1 + (yetenekDegeri(o, 'saglam_kemik', 'a') || 0) / 100;
+      const can = Math.max(8, Math.round(bg * (yetenekDegeri(o, 'iskelet_kaldir', 'a') || 1.5) * skBonus));
+      const hasar = Math.max(3, Math.round(bg * (yetenekDegeri(o, 'iskelet_kaldir', 'b') || 0.35)));
+      const isk: CagriOrnek = {
+        id: durum.sonrakiUid++,
+        tur: 'iskelet',
+        ad: 'İskelet Hizmetkâr',
+        x: yer[0],
+        y: yer[1],
+        can,
+        enCokCan: can,
+        hasar,
+        hiz: 100,
+        zaman: o.zaman + 100,
+        kalanTur: -1,
+        yuvaMaliyeti: 1,
+      };
+      durum.cagrilar!.push(isk);
+      olaylar.push({ tur: 'cagri_olustu', cagriId: isk.id, x: isk.x, y: isk.y, efekt: 'iskelet', metin: `İskelet Hizmetkâr kalktı (${can} Can, ${hasar} Hasar)!`, ton: 'memory' });
+      gunlukEkle(`İskelet Hizmetkâr çağrıldı (${can} Can, ${hasar} Hasar)`, 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'kemik_golem') {
+      if (o.ruh < 3) return { ok: false, hata: '3 Ruh gerekiyor', durum: eskiDurum, olaylar: [] };
+      const sinir = 3 + (yetenekDegeri(o, 'ordunun_efendisi', 'a') || 0);
+      const mevcutYuva = durum.cagrilar!.filter((cg) => cg.can > 0).reduce((t, cg) => t + cg.yuvaMaliyeti, 0);
+      if (mevcutYuva + 2 > sinir) return { ok: false, hata: `2 çağrı yeri gerekiyor (${mevcutYuva}/${sinir})`, durum: eskiDurum, olaylar: [] };
+      const yer = cagriBosKare(eylem.x ?? o.x, eylem.y ?? o.y);
+      if (!yer) return { ok: false, hata: 'Golem için boş kare yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.ruh -= 3;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 15;
+      const skBonus = 1 + (yetenekDegeri(o, 'saglam_kemik', 'a') || 0) / 100;
+      const can = Math.max(20, Math.round(bg * (yetenekDegeri(o, 'kemik_golem', 'a') || 4) * skBonus));
+      const hasar = Math.max(5, Math.round(bg * 0.8));
+      const gol: CagriOrnek = {
+        id: durum.sonrakiUid++,
+        tur: 'golem',
+        ad: 'Kemik Golem',
+        x: yer[0],
+        y: yer[1],
+        can,
+        enCokCan: can,
+        hasar,
+        hiz: 150,
+        zaman: o.zaman + 100,
+        kalanTur: -1,
+        yuvaMaliyeti: 2,
+        itmeMi: true,
+        kiskirtirMi: true,
+      };
+      durum.cagrilar!.push(gol);
+      olaylar.push({ tur: 'cagri_olustu', cagriId: gol.id, x: gol.x, y: gol.y, efekt: 'golem', metin: `KEMİK GOLEM yükseldi (${can} Can)!`, ton: 'memory' });
+      gunlukEkle(`Kemik Golem çağrıldı (${can} Can, itme + kışkırtma)`, 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'kemik_mizrak') {
+      const hedef = secilenDusman(6);
+      const tx = eylem.x ?? hedef?.x;
+      const ty = eylem.y ?? hedef?.y;
+      if (tx === undefined || ty === undefined) return { ok: false, hata: 'Menzilde hedef yok', durum: eskiDurum, olaylar: [] };
+      const vurulanlar = cizgidekiler(tx, ty, 6);
+      const hedefler = vurulanlar.length > 0 ? vurulanlar : hedef ? [hedef] : [];
+      if (!hedefler.length) return { ok: false, hata: 'Çizgide düşman yok', durum: eskiDurum, olaylar: [] };
+      const h = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'kemik_mizrak', 'a') || 1)));
+      const kiymik = yetenekDegeri(o, 'kiymik', 'a');
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 3;
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: hedefler[hedefler.length - 1].x, hedefY: hedefler[hedefler.length - 1].y, efekt: 'bicak', esyaId: 'mizrak_1', metin: 'Kemik Mızrak!', ton: 'memory' });
+      for (const c of hedefler) {
+        canavaraHasarVer(c, h, 'Kemik Mızrak', 'fiziksel');
+        if (kiymik > 0 && c.can > 0) durumEkle(c.durumlar, 'kanama', 5, kiymik);
+      }
+      harcananZaman = 100;
+    } else if (yv.id === 'kemik_hapis') {
+      const hedef = secilenDusman(6);
+      if (!hedef) return { ok: false, hata: '6 karede düşman yok', durum: eskiDurum, olaylar: [] };
+      const sure = yetenekDegeri(o, 'kemik_hapis', 'a') || 3;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 10;
+      if (hedef.bossMu) {
+        durumEkle(hedef.durumlar, 'kok', 1);
+      } else {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const wx = hedef.x + dx;
+            const wy = hedef.y + dy;
+            const k = kareAl(durum.harita, wx, wy);
+            if (
+              yurulebilirMi(k) &&
+              !(o.x === wx && o.y === wy) &&
+              !durum.canavarlar.some((d) => d.can > 0 && d.x === wx && d.y === wy) &&
+              !durum.cagrilar!.some((cg) => cg.can > 0 && cg.x === wx && cg.y === wy)
+            ) {
+              durum.geciciDuvarlar!.push({ x: wx, y: wy, tur: 'kemik', kalanTur: sure, eskiKare: k });
+              kareKoy(durum.harita, wx, wy, 'sutun');
+            }
+          }
+        }
+      }
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: hedef.x, hedefY: hedef.y, efekt: 'iskelet', metin: `${hedef.ad} Kemik Hapse alındı (${sure} tur)!`, ton: 'memory' });
+      gunlukEkle(`${hedef.ad} Kemik Hapse kapatıldı (${sure} tur)`, 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'ceset_patlat') {
+      const cesetIdx = durum.cesetler!.findIndex((cs) =>
+        eylem.x !== undefined && eylem.y !== undefined
+          ? mesafeChebyshev(cs.x, cs.y, eylem.x, eylem.y) <= 1 && mesafeChebyshev(o.x, o.y, cs.x, cs.y) <= 6
+          : mesafeChebyshev(o.x, o.y, cs.x, cs.y) <= 6 && gorunuyorMu(durum.harita, cs.x, cs.y)
+      );
+      if (cesetIdx < 0) return { ok: false, hata: '6 karede patlatılacak taze ceset yok', durum: eskiDurum, olaylar: [] };
+      const [cs] = durum.cesetler!.splice(cesetIdx, 1);
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 4;
+      const h = Math.max(8, Math.round(bg * (yetenekDegeri(o, 'ceset_patlat', 'a') || 2.2)));
+      olaylar.push({ tur: 'beceri', x: cs.x, y: cs.y, hedefX: cs.x, hedefY: cs.y, efekt: 'ates', metin: `CESET PATLADI (${h} hasar)!`, ton: 'danger' });
+      gunlukEkle(`Ceset Patlat: 2 kare yarıçapta ${h} hasar!`, 'danger');
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(c.x, c.y, cs.x, cs.y) <= 2) canavaraHasarVer(c, h, 'Ceset Patlat', 'fiziksel');
+      }
       harcananZaman = 100;
     } else if (yv.id === 'can_emme') {
-      const hedef = durum.canavarlar.find((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 5 && gorunuyorMu(durum.harita, c.x, c.y));
+      const hedef = secilenDusman(5);
       if (!hedef) return { ok: false, hata: '5 karede düşman yok', durum: eskiDurum, olaylar: [] };
-      const bg = oyuncuSayilari(durum).beceriGucu;
       const h = Math.max(4, Math.round(bg * (yetenekDegeri(o, 'can_emme', 'a') || 0.95)));
-      o.oz -= yv.oz ?? 5;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 5;
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: hedef.x, hedefY: hedef.y, efekt: 'golge', metin: '' });
       canavaraHasarVer(hedef, h, 'Can Emme', 'golge');
       const iyiles = Math.max(1, Math.round((h * (yetenekDegeri(o, 'can_emme', 'b') || 25)) / 100));
       o.can = Math.min(o.enCokCan, o.can + iyiles);
-      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'sifa', metin: `Can Emme (+${iyiles} Can)`, ton: 'good' });
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'sifa', miktar: iyiles, metin: `Can Emme (+${iyiles} Can)`, ton: 'good' });
+      harcananZaman = 100;
+    } else if (yv.id === 'zayiflatma') {
+      const hedef = secilenDusman(6);
+      const tx = eylem.x ?? hedef?.x ?? o.x;
+      const ty = eylem.y ?? hedef?.y ?? o.y;
+      const sure = yetenekDegeri(o, 'zayiflatma', 'a') || 5;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 8;
+      let say = 0;
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(c.x, c.y, tx, ty) <= 2) {
+          durumEkle(c.durumlar, 'lanetli', sure);
+          durumEkle(c.durumlar, 'zayif', sure);
+          say++;
+        }
+      }
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'golge', metin: `Zayıflatma Laneti (${say} düşman, ${sure} tur)!`, ton: 'memory' });
+      gunlukEkle(`Zayıflatma Laneti: ${say} düşman lanetlendi (${sure} tur)`, 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'ecel') {
+      const hedef = secilenDusman(6);
+      if (!hedef) return { ok: false, hata: '6 karede düşman yok', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 15;
+      const guc = Math.max(12, Math.round(bg * (yetenekDegeri(o, 'ecel', 'a') || 4)));
+      durumEkle(hedef.durumlar, 'ecel', 5, 1, guc);
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: hedef.x, hedefY: hedef.y, efekt: 'golge', metin: `${hedef.ad} Ecel mührü yedi (5 tur sonra ${guc} hasar)!`, ton: 'danger' });
+      gunlukEkle(`${hedef.ad}'a Ecel mührü vuruldu (5 tur)!`, 'danger');
       harcananZaman = 100;
     } else if (yv.id === 'isik_darbesi') {
-      const tek = durum.canavarlar.find((c) => c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 1);
+      const tek = secilenDusman(1);
       if (!tek) return { ok: false, hata: 'Yanında düşman yok', durum: eskiDurum, olaylar: [] };
-      o.oz -= yv.oz ?? 4;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 4;
-      silahlaVur(tek, yetenekDegeri(o, 'isik_darbesi', 'a') || 1.15, 'isik');
+      const oluMu = ['iskelet_e', 'iskelet_okcu', 'hortlak', 'mezar_bekcisi', 'kript_rahibi', 'kral_iskelet'].includes(tek.veriId);
+      silahlaVur(tek, (yetenekDegeri(o, 'isik_darbesi', 'a') || 1.15) * (oluMu ? 1.5 : 1), 'isik');
+      if (tek.can > 0) durumEkle(tek.durumlar, 'korluk', 1);
       harcananZaman = 100;
     } else if (yv.id === 'element_damgasi') {
-      o.oz -= yv.oz ?? 4;
+      o.oz -= ozBedel;
       o.beceriBekleme[yv.id] = yv.bekleme ?? 8;
       o.damgaElement = o.damgaElement === 'ates' ? 'buz' : o.damgaElement === 'buz' ? 'yildirim' : 'ates';
       o.damgaTur = 10;
-      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'sifa', metin: `Element Damgası (${o.damgaElement}) 10 tur etkin!`, ton: 'memory' });
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'oz_iksir', metin: `Element Damgası (${o.damgaElement}) 10 tur etkin!`, ton: 'memory' });
       gunlukEkle(`Element Damgası: ${o.damgaElement} (10 tur)`, 'memory');
       harcananZaman = 100;
-    } else {
-      // Kalan aktif beceriler için güvenli BG saldırı/destek
-      const hedef = durum.canavarlar.find((c) => c.can > 0 && gorunuyorMu(durum.harita, c.x, c.y));
-      if (!hedef) return { ok: false, hata: 'Görünen hedef yok', durum: eskiDurum, olaylar: [] };
-      o.oz -= yv.oz ?? 4;
-      o.beceriBekleme[yv.id] = yv.bekleme ?? 5;
-      canavaraHasarVer(hedef, Math.max(4, Math.round(oyuncuSayilari(durum).beceriGucu * 1.2)), yv.ad, 'fiziksel');
+    } else if (yv.id === 'run_patlamasi') {
+      if (o.damgaTur <= 0 || !o.damgaElement) return { ok: false, hata: 'Önce Element Damgası etkin olmalı', durum: eskiDurum, olaylar: [] };
+      const elem = o.damgaElement;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 6;
+      o.damgaTur = 0;
+      const h = Math.max(6, Math.round(bg * (yetenekDegeri(o, 'run_patlamasi', 'a') || 1.5)));
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, hedefX: o.x, hedefY: o.y, efekt: elem === 'buz' ? 'buz' : elem === 'yildirim' ? 'yildirim' : 'ates', metin: `Rün Patlaması (${elem})!`, ton: 'warn' });
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 1) canavaraHasarVer(c, h, 'Rün Patlaması', elem);
+      }
       harcananZaman = 100;
+    } else if (yv.id === 'patlama_runu') {
+      const tx = eylem.x ?? o.x;
+      const ty = eylem.y ?? o.y;
+      if (mesafeChebyshev(o.x, o.y, tx, ty) > 4 || !yurulebilirMi(kareAl(durum.harita, tx, ty))) {
+        return { ok: false, hata: '4 kare içinde boş zemin seç', durum: eskiDurum, olaylar: [] };
+      }
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 3;
+      const zRun = 1 + (yetenekDegeri(o, 'zincir_run', 'a') || 0) / 100;
+      const hasar = Math.max(5, Math.round(bg * (yetenekDegeri(o, 'patlama_runu', 'a') || 1.4) * zRun));
+      const mevcutRun = durum.oyuncuTuzaklari!.filter((t) => t.tur === 'run');
+      if (mevcutRun.length >= 3) {
+        const ilkIdx = durum.oyuncuTuzaklari!.findIndex((t) => t.tur === 'run');
+        if (ilkIdx >= 0) durum.oyuncuTuzaklari!.splice(ilkIdx, 1);
+      }
+      durum.oyuncuTuzaklari!.push({ id: durum.sonrakiUid++, x: tx, y: ty, tur: 'run', hasar });
+      olaylar.push({ tur: 'tuzak', x: o.x, y: o.y, hedefX: tx, hedefY: ty, efekt: 'run_ciz', metin: `Patlama Rünü çizildi (${hasar} ateş)!`, ton: 'warn' });
+      gunlukEkle(`Patlama Rünü çizildi (${hasar} ateş hasarı)`, 'warn');
+      harcananZaman = 100;
+    } else if (yv.id === 'tas_duvar') {
+      const tx = eylem.x ?? o.x + 1;
+      const ty = eylem.y ?? o.y;
+      if (mesafeChebyshev(o.x, o.y, tx, ty) > 4) return { ok: false, hata: '4 kare menzil dışında', durum: eskiDurum, olaylar: [] };
+      const sure = yetenekDegeri(o, 'tas_duvar', 'a') || 4;
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 9;
+      const yatay = Math.abs(tx - o.x) < Math.abs(ty - o.y);
+      for (let k = -1; k <= 1; k++) {
+        const wx = yatay ? tx + k : tx;
+        const wy = yatay ? ty : ty + k;
+        const kr = kareAl(durum.harita, wx, wy);
+        if (yurulebilirMi(kr) && !(o.x === wx && o.y === wy) && !durum.canavarlar.some((c) => c.can > 0 && c.x === wx && c.y === wy)) {
+          durum.geciciDuvarlar!.push({ x: wx, y: wy, tur: 'tas', kalanTur: sure, eskiKare: kr });
+          kareKoy(durum.harita, wx, wy, 'sutun');
+        }
+      }
+      olaylar.push({ tur: 'boss_faz', x: tx, y: ty, efekt: 'deprem', metin: `Taş Duvar yükseldi (${sure} tur)!`, ton: 'memory' });
+      gunlukEkle(`3 karelik Taş Duvar yükseltildi (${sure} tur)`, 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'kadim_cember') {
+      o.oz -= ozBedel;
+      o.beceriBekleme[yv.id] = yv.bekleme ?? 18;
+      zeminAlanEkle(o.x, o.y, 2, 'cember', 6);
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'oz_iksir', metin: 'Kadim Çember açıldı (6 tur: +%25 hasar, yarı Öz)!', ton: 'memory' });
+      gunlukEkle('Kadim Çember açıldı (6 tur)', 'memory');
+      harcananZaman = 100;
+    } else if (yv.id === 'safak') {
+      if (o.safakKullanildi) return { ok: false, hata: 'Şafak kat başına 1 kez kullanılır', durum: eskiDurum, olaylar: [] };
+      o.oz -= ozBedel;
+      o.safakKullanildi = true;
+      const h = Math.max(8, Math.round(bg * (yetenekDegeri(o, 'safak', 'a') || 2)));
+      const iy = Math.max(4, Math.round((o.enCokCan * (yetenekDegeri(o, 'safak', 'b') || 25)) / 100));
+      o.can = Math.min(o.enCokCan, o.can + iy);
+      olaylar.push({ tur: 'beceri', x: o.x, y: o.y, efekt: 'sifa', miktar: iy, metin: `ŞAFAK! +${iy} Can ve 5 kare ışık patlaması!`, ton: 'good' });
+      gunlukEkle(`Şafak doğdu (+${iy} Can, ${h} ışık hasarı)!`, 'good');
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && mesafeChebyshev(o.x, o.y, c.x, c.y) <= 5) canavaraHasarVer(c, h, 'Şafak', 'isik');
+      }
+      harcananZaman = 100;
+    } else {
+      return { ok: false, hata: 'Bu beceri kullanılamadı', durum: eskiDurum, olaylar: [] };
     }
   } else if (eylem.tur === 'esya_tak') {
     const idx = o.canta.findIndex((c) => c.uid === eylem.uid);
@@ -1322,37 +2062,88 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     harcananZaman = 100;
   }
 
-  // Zaman akışı ve canavar turları
+  // Zaman akışı, dost çağrı ve canavar turları
   if (harcananZaman > 0 && durum.sonuc === 'devam') {
     durum.tur++;
-    o.zaman += harcananZaman;
+    const etkinZaman = (o.hizliTur ?? 0) > 0 ? Math.round(harcananZaman * 0.6) : harcananZaman;
+    o.zaman += etkinZaman;
     o.hamleBuTurYapildi = false;
     o.oncekiTurYurudu = eylem.tur === 'yuru';
     if (o.karsilikTur > 0) o.karsilikTur--;
     if (o.yankiTur > 0) o.yankiTur--;
     if (o.damgaTur > 0) o.damgaTur--;
     if (o.gorunmezTur > 0) o.gorunmezTur--;
+    if ((o.hizliTur ?? 0) > 0) o.hizliTur = (o.hizliTur ?? 1) - 1;
     for (const k of Object.keys(o.beceriBekleme)) {
       if (o.beceriBekleme[k] > 0) o.beceriBekleme[k]--;
     }
 
     gorusGuncelle(durum.harita, o.x, o.y, oyuncuSayilari(durum).gorus);
 
-    // Oyuncu zamanına yetişene kadar sırası gelen bütün canavarlar oynar
-    let guven = 0;
-    while (durum.sonuc === 'devam' && guven++ < 250) {
-      let enKucuk: CanavarOrnek | null = null;
-      for (const c of durum.canavarlar) {
-        if (c.can > 0 && c.zaman < o.zaman && (!enKucuk || c.zaman < enKucuk.zaman || (c.zaman === enKucuk.zaman && c.id < enKucuk.id))) {
-          enKucuk = c;
+    // Fırtına Kalbi: her tur görünen 2 düşmana yıldırım indirir
+    if ((o.firtinaTur ?? 0) > 0) {
+      o.firtinaTur = (o.firtinaTur ?? 1) - 1;
+      const hedefler = durum.canavarlar.filter((c) => c.can > 0 && gorunuyorMu(durum.harita, c.x, c.y)).slice(0, 2);
+      const fh = Math.max(4, Math.round(oyuncuSayilari(durum).beceriGucu * 0.8));
+      for (const h of hedefler) {
+        olaylar.push({ tur: 'beceri', x: h.x, y: Math.max(0, h.y - 2), hedefX: h.x, hedefY: h.y, efekt: 'yildirim', metin: '' });
+        canavaraHasarVer(h, fh, 'Fırtına Kalbi', 'yildirim');
+      }
+    }
+
+    // Bekleyen Meteorlar düşer!
+    for (let i = durum.bekleyenMeteorlar!.length - 1; i >= 0; i--) {
+      const m = durum.bekleyenMeteorlar![i];
+      m.kalanTur--;
+      if (m.kalanTur <= 0) {
+        durum.bekleyenMeteorlar!.splice(i, 1);
+        zeminAlanEkle(m.x, m.y, 2, 'alev', 5);
+        olaylar.push({ tur: 'beceri', x: m.x, y: m.y, hedefX: m.x, hedefY: m.y, efekt: 'ates', metin: `METEOR ÇARPTI (${m.hasar} ateş)!`, ton: 'danger' });
+        olaylar.push({ tur: 'boss_faz', x: m.x, y: m.y, efekt: 'deprem', metin: '' });
+        gunlukEkle(`METEOR 2 kare yarıçapı kavurdu (${m.hasar} hasar)!`, 'danger');
+        for (const f of durum.ficilar) if (!f.patladi && mesafeChebyshev(f.x, f.y, m.x, m.y) <= 2) ficiPatlat(f.id);
+        for (const c of durum.canavarlar) {
+          if (c.can > 0 && mesafeChebyshev(c.x, c.y, m.x, m.y) <= 2) {
+            durumEkle(c.durumlar, 'yanma', 4, 1, 4);
+            canavaraHasarVer(c, m.hasar, 'Meteor', 'ates');
+          }
         }
       }
-      if (!enKucuk) break;
-      canavarTurOyna(durum, enKucuk, olaylar, {
-        oyuncuyaHasarVer,
-        ficiPatlat,
-        durumEkle,
-      });
+    }
+
+    const yardimci = {
+      oyuncuyaHasarVer,
+      canavaraHasarVer,
+      ficiPatlat,
+      durumEkle,
+      kuklaPatlat,
+      oyuncuTuzakTetikle,
+      itmeYap: (hedef: CanavarOrnek, kx: number, ky: number, mes: number) => {
+        itmeUygula(durum, hedef, kx, ky, mes, olaylar, (c, m, sb) => canavaraHasarVer(c, m, sb), ficiPatlat);
+      },
+    };
+
+    // Önce dost çağrılar (İskelet, Golem, Kurt, Kukla), sonra canavarlar zaman sırasına göre oynar!
+    let guven = 0;
+    while (durum.sonuc === 'devam' && guven++ < 250) {
+      let enKucukCagri: CagriOrnek | null = null;
+      for (const cg of durum.cagrilar!) {
+        if (cg.can > 0 && cg.zaman < o.zaman && (!enKucukCagri || cg.zaman < enKucukCagri.zaman)) {
+          enKucukCagri = cg;
+        }
+      }
+      let enKucukCanavar: CanavarOrnek | null = null;
+      for (const c of durum.canavarlar) {
+        if (c.can > 0 && c.zaman < o.zaman && (!enKucukCanavar || c.zaman < enKucukCanavar.zaman || (c.zaman === enKucukCanavar.zaman && c.id < enKucukCanavar.id))) {
+          enKucukCanavar = c;
+        }
+      }
+      if (!enKucukCagri && !enKucukCanavar) break;
+      if (enKucukCagri && (!enKucukCanavar || enKucukCagri.zaman <= enKucukCanavar.zaman)) {
+        cagriTurOyna(durum, enKucukCagri, olaylar, yardimci);
+      } else if (enKucukCanavar) {
+        canavarTurOyna(durum, enKucukCanavar, olaylar, yardimci);
+      }
     }
 
     // Kavga ve durulma durumu (02-savas.md)
@@ -1383,7 +2174,7 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
       }
     }
 
-    // Kalıcı zemin etkileri (zehirli buhar, buz tabakası, alev) her tur işler ve süresi bitince söner
+    // Kalıcı zemin etkileri (zehir, buz, alev, duman, ok_yagmuru, cember) her tur işler ve süresi bitince söner
     if (!durum.zeminEfektleri) durum.zeminEfektleri = [];
     for (let i = durum.zeminEfektleri.length - 1; i >= 0; i--) {
       const z = durum.zeminEfektleri[i];
@@ -1391,14 +2182,33 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
         if (c.can > 0 && c.x === z.x && c.y === z.y) {
           if (z.tur === 'zehir') durumEkle(c.durumlar, 'zehir', 4, 1);
           else if (z.tur === 'alev') durumEkle(c.durumlar, 'yanma', 2, 1, 2);
+          else if (z.tur === 'ok_yagmuru' && z.hasar) canavaraHasarVer(c, z.hasar, 'Ok Yağmuru', 'fiziksel');
+          else if (z.tur === 'cember') durumEkle(c.durumlar, 'yavas', 2);
         }
       }
       z.kalanTur--;
       if (z.kalanTur <= 0) durum.zeminEfektleri.splice(i, 1);
     }
 
-    // Ölen canavarları temizle
+    // Geçici Kemik / Taş duvarları süresi bitince açılır
+    for (let i = durum.geciciDuvarlar!.length - 1; i >= 0; i--) {
+      const gd = durum.geciciDuvarlar![i];
+      gd.kalanTur--;
+      if (gd.kalanTur <= 0) {
+        kareKoy(durum.harita, gd.x, gd.y, gd.eskiKare);
+        durum.geciciDuvarlar!.splice(i, 1);
+      }
+    }
+
+    // Ceset kayıtları yaşlanır
+    for (let i = durum.cesetler!.length - 1; i >= 0; i--) {
+      durum.cesetler![i].kalanTur--;
+      if (durum.cesetler![i].kalanTur <= 0) durum.cesetler!.splice(i, 1);
+    }
+
+    // Ölen canavar ve çağrıları temizle
     durum.canavarlar = durum.canavarlar.filter((c) => c.can > 0);
+    durum.cagrilar = durum.cagrilar!.filter((cg) => cg.can > 0);
     gorusGuncelle(durum.harita, o.x, o.y, oyuncuSayilari(durum).gorus);
     durum.puan = puanHesapla(durum);
   }

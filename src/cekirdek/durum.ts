@@ -48,7 +48,57 @@ export interface FiciVarlik {
 export interface ZeminEfekt {
   x: number;
   y: number;
-  tur: 'zehir' | 'buz' | 'alev';
+  tur: 'zehir' | 'buz' | 'alev' | 'duman' | 'ok_yagmuru' | 'cember';
+  kalanTur: number;
+  hasar?: number;
+}
+
+export type CagriTur = 'iskelet' | 'golem' | 'kurt' | 'kukla';
+
+export interface CagriOrnek {
+  id: number;
+  tur: CagriTur;
+  ad: string;
+  x: number;
+  y: number;
+  can: number;
+  enCokCan: number;
+  hasar: number;
+  hiz: number;
+  zaman: number;
+  kalanTur: number; // -1 = ölene / kat değişene kadar kalıcı
+  yuvaMaliyeti: number; // 0 = bedava/kukla, 1 = iskelet/kurt, 2 = golem
+  itmeMi?: boolean;
+  kiskirtirMi?: boolean;
+  patlamaHasar?: number;
+}
+
+export interface OyuncuTuzagi {
+  id: number;
+  x: number;
+  y: number;
+  tur: 'tuzak' | 'run';
+  hasar: number;
+}
+
+export interface CesetKaydi {
+  x: number;
+  y: number;
+  kalanTur: number;
+}
+
+export interface GeciciDuvar {
+  x: number;
+  y: number;
+  tur: 'kemik' | 'tas';
+  kalanTur: number;
+  eskiKare: KareTur;
+}
+
+export interface BekleyenMeteor {
+  x: number;
+  y: number;
+  hasar: number;
   kalanTur: number;
 }
 
@@ -124,6 +174,10 @@ export interface OyuncuDurumu {
   zehirliAgizKalan: number;
   runVurusSayac: number;
   gorunmezTur: number;
+  hizliTur?: number;
+  firtinaTur?: number;
+  sonVurulanCanavarId?: number;
+  safakKullanildi?: boolean;
   oncekiTurYurudu: boolean;
   nitelik: Record<NitelikAnahtar, number>;
   bekleyenNitelikPuani: number;
@@ -172,6 +226,10 @@ export interface OyunOlayi {
     | 'vurdu'
     | 'canavar_vur'
     | 'canavar_yuru'
+    | 'cagri_olustu'
+    | 'cagri_vur'
+    | 'cagri_yuru'
+    | 'cagri_oldu'
     | 'iskaladi'
     | 'hasar'
     | 'itildi'
@@ -187,6 +245,7 @@ export interface OyunOlayi {
     | 'boss_faz'
     | 'bilgi';
   canavarId?: number;
+  cagriId?: number;
   hedefCanavarId?: number;
   ficiId?: number;
   x?: number;
@@ -229,6 +288,11 @@ export interface OyunDurumu {
   yerEsyalari: YerEsyasi[];
   ficilar: FiciVarlik[];
   zeminEfektleri: ZeminEfekt[];
+  cagrilar?: CagriOrnek[];
+  oyuncuTuzaklari?: OyuncuTuzagi[];
+  cesetler?: CesetKaydi[];
+  geciciDuvarlar?: GeciciDuvar[];
+  bekleyenMeteorlar?: BekleyenMeteor[];
   dukkan: DukkanUrun[];
   kazanKalan: number;
 }
