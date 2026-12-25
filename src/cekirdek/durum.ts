@@ -247,6 +247,7 @@ export type OyuncuEylem =
   | { tur: 'esya_tak'; uid: number }
   | { tur: 'esya_cikar'; yuva: YuvaTur }
   | { tur: 'esya_birak'; uid: number }
+  | { tur: 'yerden_al' }
   | { tur: 'esya_yukselt'; uid: number }
   | { tur: 'hizli_ata'; yuva: number; uid: number | null }
   | { tur: 'tuzak_sok'; x: number; y: number }

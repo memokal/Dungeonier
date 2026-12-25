@@ -1198,6 +1198,11 @@ export function uygula(eskiDurum: OyunDurumu, eylem: OyuncuEylem): MotorSonuc {
     durum.yerEsyalari.push({ uid: durum.sonrakiUid++, x: o.x, y: o.y, esya: e });
     gunlukEkle(`${e.ad} yere bırakıldı`, 'normal');
     return { ok: true, durum, olaylar };
+  } else if (eylem.tur === 'yerden_al') {
+    const varMi = durum.yerEsyalari.some((y) => y.x === o.x && y.y === o.y);
+    if (!varMi) return { ok: false, hata: 'Ayağının altında eşya yok', durum: eskiDurum, olaylar: [] };
+    yerdenTopla();
+    return { ok: true, durum, olaylar };
   } else if (eylem.tur === 'esya_kullan') {
     const idx = o.canta.findIndex((c) => c.uid === eylem.uid);
     if (idx < 0) return { ok: false, hata: 'Eşya bulunamadı', durum: eskiDurum, olaylar: [] };

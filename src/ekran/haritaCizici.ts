@@ -241,6 +241,8 @@ export class HaritaCizici {
   private khAtilmaX = 0;
   private khAtilmaY = 0;
   private khCokmeSure = 0;
+  private khTuzakX = 0;
+  private khTuzakY = 0;
   private khEfektSure = 0;
   private khEfektTint = 0xffffff;
   private hareketKilit = false;
@@ -266,6 +268,7 @@ export class HaritaCizici {
       saldiriSure: number;
       yaralanmaSure: number;
       adimSure: number;
+      durumSayac: number;
     }
   >();
   private parcacikHavuzu: Parcacik[] = [];
@@ -889,6 +892,7 @@ export class HaritaCizici {
           saldiriSure: 0,
           yaralanmaSure: 0,
           adimSure: 0,
+          durumSayac: Math.random() * 0.25,
         };
         this.canavarGorunum.set(c.id, g);
       }
@@ -1677,17 +1681,30 @@ export class HaritaCizici {
       } else if (ol.efekt === 'kapi_ac') {
         ses.cal('kapi', 2);
       } else if (ol.tur === 'tuzak' && ol.efekt === 'tuzak_sok') {
-        // Tuzağı sökerken diz çökme animasyonu + mekanik tık sesi + metal kıvılcımları!
+        // Tüm sınıflarda temiz tuzak sökme animasyonu: hedefe eğilip mekanizmayı çözme + yay kıvılcımları!
         this.khYon = hx >= ox ? 1 : -1;
-        this.khCokmeSure = 0.48;
-        this.khAtilmaX = Math.sign(hx - ox) * 8;
+        this.khCokmeSure = 0.62;
+        this.khTuzakX = hx;
+        this.khTuzakY = hy;
+        this.khAtilmaX = Math.sign(hx - ox) * 9;
         this.khAtilmaY = Math.sign(hy - oy) * 6;
         ses.cal('tuzak_sok', 2);
-        for (let i = 0; i < 8; i++) {
-          const a = Math.random() * 6.28;
-          this.parcacikCikar({ bicim: 'kare', x: hx, y: hy, vx: Math.cos(a) * 60, vy: -40 - Math.random() * 40, ay: 220, omur: 0.36, b: 3, renkler: PALET.kivilcim });
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * 6.28;
+          this.parcacikCikar({
+            bicim: i % 2 === 0 ? 'parilti' : 'kare',
+            x: hx,
+            y: hy - 2,
+            vx: Math.cos(a) * (48 + Math.random() * 35),
+            vy: Math.sin(a) * 32 - 36,
+            ay: 210,
+            omur: 0.42,
+            b: i % 2 === 0 ? 7 : 3,
+            b2: 1,
+            renkler: PALET.altin,
+          });
         }
-        this.sayiCikar(hx, hy - 8, 'Söküldü!', 0x8af2b8, false);
+        this.sayiCikar(hx, hy - 10, '✓ Söküldü', 0x8af2b8, false);
       } else if (ol.tur === 'canavar_yuru' && ol.canavarId !== undefined) {
         const g = this.canavarGorunum.get(ol.canavarId);
         if (g) {
@@ -1819,7 +1836,7 @@ export class HaritaCizici {
           ses.cal('vurulma', 2);
           this.sayiCikar(ox, oy, `-${ol.miktar}`, 0xff5c78, false);
         } else {
-          // Vurulan canavarda tepki sarsıntısı ve kısa parlama
+          // Vurulan canavarda tepki sarsıntısı ve durum tik ses/parçacıkları
           const vurulan = durum.canavarlar.find((c) => c.can > 0 && c.x === ol.x && c.y === ol.y);
           if (vurulan) {
             const g = this.canavarGorunum.get(vurulan.id);
@@ -1830,7 +1847,54 @@ export class HaritaCizici {
               g.atlamaY = Math.sin(aci) * 7;
             }
           }
+          if (ol.efekt === 'yanma_tik') {
+            ses.cal('yanma_tik', 2);
+            this.isikEkle(ox, oy - 8, 85, 0xff8020, 0.9, 0.3);
+            for (let i = 0; i < 10; i++) {
+              this.parcacikCikar({
+                bicim: i % 2 === 0 ? 'parilti' : 'kare',
+                x: ox + (Math.random() - 0.5) * 18,
+                y: oy - 4 - Math.random() * 14,
+                vx: (Math.random() - 0.5) * 32,
+                vy: -36 - Math.random() * 34,
+                omur: 0.45,
+                b: 6,
+                b2: 1.5,
+                renkler: PALET.ates,
+              });
+            }
+          } else if (ol.efekt === 'zehir_tik') {
+            ses.cal('zehir_tik', 2);
+            for (let i = 0; i < 9; i++) {
+              this.parcacikCikar({
+                bicim: 'duman',
+                x: ox + (Math.random() - 0.5) * 18,
+                y: oy - 6 - Math.random() * 12,
+                vx: (Math.random() - 0.5) * 24,
+                vy: -26 - Math.random() * 24,
+                omur: 0.52,
+                b: 7,
+                b2: 13,
+                alfa: 0.65,
+                renkler: PALET.zehir,
+                isiyan: false,
+              });
+            }
+          }
           this.sayiCikar(ox, oy, String(ol.miktar), ol.element === 'ates' ? 0xffb83d : ol.element === 'zehir' ? 0x9de03b : ol.element === 'yildirim' ? 0xffe46b : 0xffffff, false);
+        }
+      } else if (ol.tur === 'durum') {
+        if (ol.efekt === 'sersem') {
+          ses.cal('sersem', 2);
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * 6.28;
+            this.parcacikCikar({ bicim: 'parilti', x: ox + Math.cos(a) * 12, y: oy - 24, vx: Math.cos(a) * 25, vy: -18, omur: 0.35, b: 6, b2: 1, renkler: PALET.altin });
+          }
+        } else if (ol.efekt === 'donmus') {
+          ses.cal('buz', 1);
+          for (let i = 0; i < 6; i++) {
+            this.parcacikCikar({ bicim: 'buz', x: ox + (Math.random() - 0.5) * 16, y: oy - 12 - Math.random() * 12, vx: (Math.random() - 0.5) * 24, vy: -22, omur: 0.38, b: 6, b2: 2, renkler: PALET.buz });
+          }
         }
       } else if (ol.tur === 'iskaladi') {
         if (ol.efekt === 'oyuncu_iska') {
@@ -2039,7 +2103,8 @@ export class HaritaCizici {
         nisan: ['nisan1', 'nisan2'],
         siper: ['siper'],
       };
-      const kareAd = adMap[this.khKip][this.khKareIdx % adMap[this.khKip].length];
+      const cokmeAktif = this.khCokmeSure > 0;
+      const kareAd = cokmeAktif ? 'siper' : adMap[this.khKip][this.khKareIdx % adMap[this.khKip].length];
       const idx = Math.max(0, this.noktalar.findIndex((n) => n.ad === kareAd));
       const f = this.noktalar[idx];
 
@@ -2064,7 +2129,7 @@ export class HaritaCizici {
       this.khKalkan.x = Math.round(f.arkaEl[0] - 9);
       this.khKalkan.y = Math.round(f.arkaEl[1] - 14);
       const el = f.silahEli === 'arka' ? f.arkaEl : f.el;
-      this.khSilah.visible = Boolean(o.ekipman.silah) && !this.khFirlat.visible;
+      this.khSilah.visible = Boolean(o.ekipman.silah) && !this.khFirlat.visible && !cokmeAktif;
       this.khSilah.x = el[0];
       this.khSilah.y = el[1];
       this.khSilah.rotation = (f.silah * Math.PI) / 180;
@@ -2079,12 +2144,15 @@ export class HaritaCizici {
       this.khBeden.tint = khTint;
       this.khKol.tint = khTint;
       this.khCokmeSure = Math.max(0, this.khCokmeSure - dt);
-      const cokme = this.khCokmeSure > 0 ? Math.sin((this.khCokmeSure / 0.48) * Math.PI) : 0;
-      const nefes = this.khKip === 'dur' ? 1 + Math.sin(this.zaman * 3.1) * 0.02 : 1;
+      const egil = this.khCokmeSure > 0 ? Math.sin((this.khCokmeSure / 0.62) * Math.PI) : 0;
+      // Tuzak çözerken orantısız basılma yok: doğal öne eğilme + çalışan el titremesi!
+      this.khKol.y = cokmeAktif ? Math.sin(this.zaman * 30) * 2.4 + 2 : 0;
+      const nefes = this.khKip === 'dur' && !cokmeAktif ? 1 + Math.sin(this.zaman * 3.1) * 0.02 : 1;
       this.kahramanKat.x = this.khGorselX + this.khAtilmaX;
-      this.kahramanKat.y = this.khGorselY + this.khAtilmaY + cokme * 5;
+      this.kahramanKat.y = this.khGorselY + this.khAtilmaY + egil * 2.5;
       this.kahramanKat.pivot.set(40, 74);
-      this.kahramanKat.scale.set(this.khYon * (0.78 + cokme * 0.06), (0.78 - cokme * 0.16) * nefes);
+      this.kahramanKat.rotation = cokmeAktif ? this.khYon * egil * 0.16 : 0;
+      this.kahramanKat.scale.set(this.khYon * 0.78, 0.78 * nefes);
       this.kahramanKat.zIndex = this.khGorselY;
       this.khGolge.x = this.khGorselX;
       this.khGolge.y = this.khGorselY - 1;
@@ -2130,13 +2198,23 @@ export class HaritaCizici {
           ];
         }
         g.efk.clear();
+        const yaniyor = durumVarMi(c.durumlar, 'yanma');
+        const zehirli = durumVarMi(c.durumlar, 'zehir');
+        const donmus = durumVarMi(c.durumlar, 'donmus');
+        const usuyor = durumVarMi(c.durumlar, 'usume');
+        const koklu = durumVarMi(c.durumlar, 'kok');
+        const sersem = durumVarMi(c.durumlar, 'sersem');
+
         if (g.yaralanmaSure > 0) {
           g.sp.tint = 0xffb3b3;
-        } else if (durumVarMi(c.durumlar, 'donmus')) {
+        } else if (donmus) {
           g.sp.tint = 0x8ee2ff;
-          g.efk.moveTo(-14, -2).lineTo(-10, -32).lineTo(2, -38).lineTo(14, -28).lineTo(15, -2).closePath().fill({ color: 0x7ce8ff, alpha: 0.32 }).stroke({ color: 0xe8fcff, width: 1.4 });
-        } else if (durumVarMi(c.durumlar, 'zehir')) {
-          g.sp.tint = 0xa8e86b;
+        } else if (yaniyor) {
+          g.sp.tint = Math.sin(this.zaman * 14 + c.id) > 0 ? 0xffb878 : 0xff9452;
+        } else if (zehirli) {
+          g.sp.tint = 0xa0ee62;
+        } else if (usuyor) {
+          g.sp.tint = 0xb8ecff;
         } else if (c.bossMu && c.faz >= 2) {
           g.sp.tint = 0xffc6a8;
         } else if (c.veriId === 'goblin_okcu') {
@@ -2144,7 +2222,33 @@ export class HaritaCizici {
         } else {
           g.sp.tint = 0xffffff;
         }
-        if (durumVarMi(c.durumlar, 'kok')) {
+
+        // Canlı sürekli durum efektleri (bir sonraki turda hasar alacağı / donduğu / zehirlendiği anında belli olur!)
+        if (donmus) {
+          g.efk.moveTo(-14, -2).lineTo(-10, -32).lineTo(2, -38).lineTo(14, -28).lineTo(15, -2).closePath().fill({ color: 0x7ce8ff, alpha: 0.32 }).stroke({ color: 0xe8fcff, width: 1.4 });
+        }
+        if (yaniyor) {
+          // Canavarın üstünde canlı titreyen alev dilleri (dış turuncu + iç sarı çekirdek)
+          const tAlev = this.zaman * 12 + c.id * 1.7;
+          for (let f = 0; f < 3; f++) {
+            const fx = (f - 1) * 9 + Math.sin(tAlev + f * 2.1) * 2;
+            const fh = 13 + Math.sin(tAlev * 1.3 + f) * 4;
+            const fy = -5 - (f === 1 ? 6 : 2);
+            g.efk.moveTo(fx - 5, fy).lineTo(fx, fy - fh).lineTo(fx + 5, fy).closePath().fill({ color: 0xf2521b, alpha: 0.78 });
+            g.efk.moveTo(fx - 2.6, fy - 1).lineTo(fx, fy - fh * 0.65).lineTo(fx + 2.6, fy - 1).closePath().fill({ color: 0xffe478, alpha: 0.9 });
+          }
+        }
+        if (zehirli) {
+          // Yükselen yeşil zehir kabarcıkları
+          for (let z = 0; z < 3; z++) {
+            const faz = (this.zaman * 1.4 + z * 0.33 + c.id * 0.17) % 1;
+            const zx = (z - 1) * 8 + Math.sin(faz * 6 + z) * 2.5;
+            const zy = -4 - faz * 26;
+            const r = 2.8 * (1 - faz * 0.45);
+            g.efk.circle(zx, zy, r).fill({ color: 0x9de03b, alpha: (1 - faz) * 0.88 }).stroke({ color: 0xeaff9a, width: 0.8, alpha: (1 - faz) * 0.9 });
+          }
+        }
+        if (koklu) {
           // Ağa yakalanmış (Kök) düşmanın üstüne gerçek örülü halat ağı + 4 köşe ağırlığı çiz!
           const agW = c.bossMu ? 24 : 15;
           const agH = c.bossMu ? 36 : 24;
@@ -2156,14 +2260,62 @@ export class HaritaCizici {
             g.efk.moveTo(x, -agH).lineTo(x, -2).stroke({ color: 0x261b0e, width: 2.2, alpha: 0.75 });
             g.efk.moveTo(x, -agH).lineTo(x, -2).stroke({ color: 0xd9c28f, width: 1.2, alpha: 0.92 });
           }
-          // 4 köşede yere sabitlenmiş ağ ağırlıkları
           g.efk.rect(-agW - 2, -4, 4, 4).fill(0x5c4728);
           g.efk.rect(agW - 2, -4, 4, 4).fill(0x5c4728);
         }
-        if (durumVarMi(c.durumlar, 'sersem')) {
+        if (sersem) {
           for (let s = 0; s < 3; s++) {
             const ang = this.zaman * 5 + s * 2.094;
-            g.efk.circle(Math.cos(ang) * 13, -38 + Math.sin(ang) * 3.5, 2.4).fill(0xffe278);
+            g.efk.circle(Math.cos(ang) * 13, -38 + Math.sin(ang) * 3.5, 2.6).fill(0xffe278);
+          }
+        }
+
+        // Sürekli yükselen durum parçacıkları (yanma kıvılcımı / zehir buharı / buz parıltısı)
+        if (yaniyor || zehirli || donmus || usuyor) {
+          g.durumSayac += dt;
+          if (g.durumSayac >= 0.24) {
+            g.durumSayac = 0;
+            if (yaniyor) {
+              this.parcacikCikar({
+                bicim: 'parilti',
+                x: g.x + (Math.random() - 0.5) * 16,
+                y: g.y - 10 - Math.random() * 14,
+                vx: (Math.random() - 0.5) * 16,
+                vy: -28 - Math.random() * 24,
+                omur: 0.42,
+                b: 5,
+                b2: 1,
+                renkler: PALET.ates,
+              });
+            }
+            if (zehirli) {
+              this.parcacikCikar({
+                bicim: 'duman',
+                x: g.x + (Math.random() - 0.5) * 16,
+                y: g.y - 10 - Math.random() * 12,
+                vx: (Math.random() - 0.5) * 12,
+                vy: -20 - Math.random() * 16,
+                omur: 0.52,
+                b: 6,
+                b2: 11,
+                alfa: 0.55,
+                renkler: PALET.zehir,
+                isiyan: false,
+              });
+            }
+            if (donmus || usuyor) {
+              this.parcacikCikar({
+                bicim: 'buz',
+                x: g.x + (Math.random() - 0.5) * 18,
+                y: g.y - 12 - Math.random() * 16,
+                vx: (Math.random() - 0.5) * 10,
+                vy: -14 - Math.random() * 12,
+                omur: 0.45,
+                b: 4.5,
+                b2: 1,
+                renkler: PALET.buz,
+              });
+            }
           }
         }
       }
@@ -2313,8 +2465,14 @@ export class HaritaCizici {
       p.sprite.alpha = p.alfa * (1 - f * f);
     }
 
-    // Yönlü yay/koni efektleri
+    // Yönlü yay/koni efektleri + tuzak sökme ilerleme halkası
     this.efektCizim.clear();
+    if (this.khCokmeSure > 0) {
+      const iler = 1 - this.khCokmeSure / 0.62;
+      const r = 13;
+      this.efektCizim.circle(this.khTuzakX, this.khTuzakY, r).stroke({ color: 0x1a2030, width: 3.5, alpha: 0.75 });
+      this.efektCizim.arc(this.khTuzakX, this.khTuzakY, r, -Math.PI / 2, -Math.PI / 2 + iler * Math.PI * 2).stroke({ color: 0xffe28a, width: 2.6, alpha: 0.95 });
+    }
     for (let i = this.koniler.length - 1; i >= 0; i--) {
       const h = this.koniler[i];
       h.yas += dt;

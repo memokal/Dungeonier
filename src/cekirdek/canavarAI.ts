@@ -34,11 +34,11 @@ export function canavarTurOyna(
     if (d.id === 'yanma') {
       const h = Math.max(2, Math.floor(d.guc || 3));
       c.can -= h;
-      olaylar.push({ tur: 'hasar', x: c.x, y: c.y, miktar: h, element: 'ates', metin: `${c.ad} yanıyor (${h})`, ton: 'warn' });
+      olaylar.push({ tur: 'hasar', x: c.x, y: c.y, miktar: h, element: 'ates', efekt: 'yanma_tik', metin: `${c.ad} yanıyor (${h})`, ton: 'warn' });
     } else if (d.id === 'zehir') {
       const h = Math.max(1, d.yigin * 2);
       c.can -= h;
-      olaylar.push({ tur: 'hasar', x: c.x, y: c.y, miktar: h, element: 'zehir', metin: `${c.ad} zehirden ${h} aldı`, ton: 'good' });
+      olaylar.push({ tur: 'hasar', x: c.x, y: c.y, miktar: h, element: 'zehir', efekt: 'zehir_tik', metin: `${c.ad} zehirden ${h} aldı`, ton: 'good' });
     }
     d.sure--;
     if (d.sure <= 0) c.durumlar.splice(i, 1);
@@ -48,8 +48,12 @@ export function canavarTurOyna(
   if (c.acikKalanTur > 0) c.acikKalanTur--;
 
   // Sersem / Donmuş kontrolü (hiçbir şey yapamaz); Kök kontrolü (hareket edemez ama yakındaysa vurabilir!)
-  if (durumVarMi(c.durumlar, 'sersem') || durumVarMi(c.durumlar, 'donmus')) {
+  const donmusMu = durumVarMi(c.durumlar, 'donmus');
+  if (durumVarMi(c.durumlar, 'sersem') || donmusMu) {
     c.isaretli = undefined;
+    if (gorunuyorMu(durum.harita, c.x, c.y)) {
+      olaylar.push({ tur: 'durum', x: c.x, y: c.y, efekt: donmusMu ? 'donmus' : 'sersem', metin: '' });
+    }
     c.zaman += 100;
     return;
   }

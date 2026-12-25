@@ -33,7 +33,10 @@ export type SesTuru =
   | 'kapi'
   | 'tuzak_sok'
   | 'firlat'
-  | 'sise';
+  | 'sise'
+  | 'yanma_tik'
+  | 'zehir_tik'
+  | 'sersem';
 
 class SesMotoru {
   private ctx: AudioContext | null = null;
@@ -694,6 +697,82 @@ class SesMotoru {
         src.connect(f).connect(ng).connect(ana);
         src.start(simdi);
         bitir(180);
+        break;
+      }
+      case 'yanma_tik': {
+        // Yanma cızırtısı: kısa alev hışırtısı + çıtırtı kıvılcımı
+        const src = ctx.createBufferSource();
+        src.buffer = this.gurultuTamponu(ctx, 0.22);
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(1150 * perde, simdi);
+        f.frequency.exponentialRampToValueAtTime(420, simdi + 0.2);
+        f.Q.value = 1.6;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.24, simdi);
+        g.gain.exponentialRampToValueAtTime(0.001, simdi + 0.21);
+        src.connect(f).connect(g).connect(ana);
+        src.start(simdi);
+
+        [1850, 2400].forEach((hz, i) => {
+          const pop = ctx.createOscillator();
+          const pg = ctx.createGain();
+          pop.type = 'triangle';
+          const t0 = simdi + i * 0.055;
+          pop.frequency.setValueAtTime(hz * perde, t0);
+          pop.frequency.exponentialRampToValueAtTime(600, t0 + 0.035);
+          pg.gain.setValueAtTime(0.11, t0);
+          pg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.04);
+          pop.connect(pg).connect(ana);
+          pop.start(t0);
+          pop.stop(t0 + 0.045);
+        });
+        bitir(240);
+        break;
+      }
+      case 'zehir_tik': {
+        // Zehir fokurtusu: asit kabarcığı + nemli tıslama
+        [340, 520, 440].forEach((hz, i) => {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'sine';
+          const t0 = simdi + i * 0.045;
+          osc.frequency.setValueAtTime(hz * perde, t0);
+          osc.frequency.exponentialRampToValueAtTime(hz * 1.65 * perde, t0 + 0.055);
+          og.gain.setValueAtTime(0.14, t0);
+          og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.06);
+          osc.connect(og).connect(ana);
+          osc.start(t0);
+          osc.stop(t0 + 0.065);
+        });
+        const src = ctx.createBufferSource();
+        src.buffer = this.gurultuTamponu(ctx, 0.16);
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.value = 1050 * perde;
+        f.Q.value = 3.5;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.14, simdi);
+        ng.gain.exponentialRampToValueAtTime(0.001, simdi + 0.15);
+        src.connect(f).connect(ng).connect(ana);
+        src.start(simdi);
+        bitir(210);
+        break;
+      }
+      case 'sersem': {
+        // Sersemleme: sallanan yıldız tınısı
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(760 * perde, simdi);
+        osc.frequency.linearRampToValueAtTime(590 * perde, simdi + 0.08);
+        osc.frequency.linearRampToValueAtTime(720 * perde, simdi + 0.16);
+        og.gain.setValueAtTime(0.15, simdi);
+        og.gain.exponentialRampToValueAtTime(0.001, simdi + 0.22);
+        osc.connect(og).connect(ana);
+        osc.start(simdi);
+        osc.stop(simdi + 0.23);
+        bitir(240);
         break;
       }
     }
